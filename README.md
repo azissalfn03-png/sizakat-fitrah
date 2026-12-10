@@ -5,7 +5,8 @@ Berbasis Struktur Data" untuk panitia masjid: pencatatan muzakki (pembayar),
 mustahik (penerima), antrean penyaluran **FIFO**, laporan rekapitulasi, dan
 ekspor CSV.
 
-**Live demo (Render):** <https://sizakat-fitrah.onrender.com>
+**Live demo (GitHub Pages):** <https://azissalfn03-png.github.io/sizakat-fitrah/>
+— versi statis (JavaScript + `localStorage`), data tersimpan di browser masing-masing.
 
 ## Anggota Kelompok
 
@@ -40,6 +41,8 @@ ekspor CSV.
 - **Backend:** Python 3 + Flask (`app.py`) dan modul struktur data murni Python (`struktur_data.py`).
 - **Frontend:** HTML + CSS murni (tanpa framework JS) di folder `templates/` & `static/`.
 - **Penyimpanan:** JSON (`data_zakat.json` lokal; di Render memakai persistent disk `/opt/data`).
+- **Versi statis (GitHub Pages):** folder `docs/` — port JavaScript dari modul yang sama
+  (`docs/static/app.js`), penyimpanan `localStorage`, dibangun ulang dengan `python build_static.py`.
 
 ## Menjalankan Lokal
 
@@ -51,9 +54,20 @@ python app.py            # buka http://127.0.0.1:5000
 Data contoh (6 muzakki, 7 mustahik, 3 antrean) otomatis diisi saat pertama kali
 dijalankan. Tombol **Reset Data Contoh** tersedia di halaman Ringkasan.
 
-## Deploy ke Render
+## Deploy
 
-Repo ini siap deploy lewat [Render Blueprint](https://render.com/docs/blueprints):
+### GitHub Pages (demo statis — yang sedang aktif)
+
+GitHub Pages tidak bisa menjalankan Python, jadi demo online memakai port
+JavaScript murni di folder `docs/` (struktur data & logika sama persis):
+
+1. Build ulang bila template berubah: `python build_static.py`.
+2. Commit & push — Pages mem-publish folder `docs/` dari branch `master`
+   (`.nojekyll` sudah disertakan).
+
+### Render (versi Flask penuh — opsional)
+
+Repo ini juga siap deploy lewat [Render Blueprint](https://render.com/docs/blueprints):
 
 1. Push repo ini ke GitHub.
 2. Di [Render Dashboard](https://dashboard.render.com): **New → Blueprint**,
