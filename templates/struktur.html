@@ -1,0 +1,60 @@
+<div class="page-head">
+  <div>
+    <h1>Inspektor Struktur Data &amp; Kode Python</h1>
+    <p>Memeriksa isi memori langsung dari modul Python <span class="mono">struktur_data.py</span></p>
+  </div>
+  <a href="/unduh/struktur_data.py" class="btn btn-primary">Unduh struktur_data.py</a>
+</div>
+
+<section class="two-col">
+  <div class="card col-7">
+    <div class="card-header">
+      <div>
+        <h2>A. Array (Python list)</h2>
+        <div class="card-sub">Klik salah satu indeks untuk melihat field @dataclass di samping</div>
+      </div>
+      <div class="actions-inline">
+        <a href="/struktur?tipe=muzakki&amp;idx=0" class="btn btn-sm {{CLS_MUZAKKI}}">daftar_muzakki[{{LEN_MUZAKKI}}]</a>
+        <a href="/struktur?tipe=mustahik&amp;idx=0" class="btn btn-sm {{CLS_MUSTAHIK}}">daftar_mustahik[{{LEN_MUSTAHIK}}]</a>
+      </div>
+    </div>
+    <div class="slot-grid">{{SLOT_HTML}}</div>
+  </div>
+
+  <div class="card col-5">
+    <div class="card-header">
+      <div>
+        <h2>B. Record / Struct (@dataclass)</h2>
+        <div class="card-sub mono">daftar_{{TIPE}}[{{IDX}}]</div>
+      </div>
+    </div>
+    <div class="kv-list">{{FIELD_HTML}}</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>C. Queue FIFO (Class QueueAntrean)</h2>
+      <div class="card-sub mono">front = {{FRONT_IDX}} · rear = {{REAR_IDX}} · size = {{QUEUE_SIZE}} · is_empty() = {{IS_EMPTY}}</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Posisi</th><th>Nomor</th><th>ID Mustahik</th><th>Nama</th><th>Waktu Masuk</th></tr>
+      </thead>
+      <tbody>{{BARIS_QUEUE}}</tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Kode Sumber Python: struktur_data.py</h2>
+      <div class="card-sub">Struktur kode ringkas dan terstruktur agar mudah dijelaskan saat presentasi</div>
+    </div>
+  </div>
+  <pre class="code-box"><code>{{KODE_PYTHON}}</code></pre>
+</section>

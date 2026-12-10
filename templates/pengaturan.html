@@ -1,0 +1,27 @@
+<div class="page-head">
+  <div>
+    <h1>Pengaturan Standar Zakat Fitrah</h1>
+    <p>Mengubah nama masjid serta takaran standar beras dan uang per jiwa</p>
+  </div>
+</div>
+
+<section class="card" style="max-width:600px;">
+  <form method="POST" action="/pengaturan" class="form-grid">
+    <div class="field form-full">
+      <label for="cfg-masjid">Nama Masjid / Panitia</label>
+      <input id="cfg-masjid" name="nama_masjid" type="text" required value="{{NAMA_MASJID}}" />
+    </div>
+    <div class="field">
+      <label for="cfg-beras">Standar Beras per Jiwa (kg)</label>
+      <input id="cfg-beras" name="standar_beras_kg" type="number" step="0.1" min="0.5" required value="{{STANDAR_BERAS}}" />
+    </div>
+    <div class="field">
+      <label for="cfg-uang">Standar Uang per Jiwa (Rp)</label>
+      <input id="cfg-uang" name="standar_uang_rp" type="number" step="1000" min="1000" required value="{{STANDAR_UANG}}" />
+    </div>
+    <div class="form-full actions-inline">
+      <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+      <a href="/" class="btn">Kembali</a>
+    </div>
+  </form>
+</section>

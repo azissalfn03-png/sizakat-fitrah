@@ -1,0 +1,70 @@
+<div class="page-head">
+  <div>
+    <h1>Data Penerima Zakat (Mustahik)</h1>
+    <p>Disimpan dalam Python <span class="mono">daftar_mustahik: list[Mustahik]</span> · Total {{TOTAL_RECORD}} warga</p>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Tambah Data Mustahik Baru</h2>
+      <div class="card-sub">Warga wajib diverifikasi panitia sebelum dapat masuk antrean penyaluran</div>
+    </div>
+  </div>
+  <form method="POST" action="/mustahik/tambah" class="form-grid">
+    <div class="field">
+      <label for="mst-nama">Nama Lengkap Mustahik</label>
+      <input id="mst-nama" name="nama" type="text" required placeholder="Contoh: Ibu Tukinem" />
+    </div>
+    <div class="field">
+      <label for="mst-alamat">Alamat / Wilayah</label>
+      <input id="mst-alamat" name="alamat" type="text" required placeholder="Contoh: Gang Mawar RT 02/RW 04" />
+    </div>
+    <div class="field">
+      <label for="mst-kat">Kategori Penerima (8 Asnaf)</label>
+      <select id="mst-kat" name="kategori">{{OPSI_ASNAF}}</select>
+    </div>
+    <div class="field" style="display:flex; align-items:flex-end; padding-bottom:6px;">
+      <label class="checkbox-row">
+        <input type="checkbox" name="terverifikasi" value="1" checked />
+        <span>Sudah diverifikasi panitia zakat</span>
+      </label>
+    </div>
+    <div class="form-full">
+      <button type="submit" class="btn btn-primary">Simpan ke list[Mustahik]</button>
+    </div>
+  </form>
+</section>
+
+<div class="toolbar">
+  <form method="GET" action="/mustahik" class="toolbar-form">
+    <input type="search" name="cari" value="{{CARI}}" placeholder="Cari nama, alamat, atau kode Mustahik..." />
+    <select name="status">
+      <option value="semua" {{SEL_SEMUA}}>Semua Status</option>
+      <option value="Belum Menerima" {{SEL_BELUM}}>Belum Menerima</option>
+      <option value="Dalam Antrean" {{SEL_ANTREAN}}>Dalam Antrean</option>
+      <option value="Sudah Menerima" {{SEL_SUDAH}}>Sudah Menerima</option>
+    </select>
+    <button type="submit" class="btn">Cari / Filter</button>
+    <a href="/mustahik" class="btn">Reset</a>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Indeks</th>
+        <th>Kode</th>
+        <th>Nama &amp; Alamat</th>
+        <th>Asnaf</th>
+        <th>Verifikasi</th>
+        <th>Status Penyaluran</th>
+        <th class="text-right">Diterima</th>
+        <th class="text-right">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>{{BARIS_TABEL}}</tbody>
+  </table>
+</div>

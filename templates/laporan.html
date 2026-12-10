@@ -1,0 +1,67 @@
+<div class="page-head no-print">
+  <div>
+    <h1>Laporan Rekapitulasi Zakat Fitrah</h1>
+    <p>Rekapitulasi lengkap penerimaan dan penyaluran zakat · Gunakan Ctrl+P pada browser untuk mencetak laporan</p>
+  </div>
+  <div class="actions-inline">
+    <a href="/unduh/csv" class="btn btn-primary">Unduh CSV (Python)</a>
+  </div>
+</div>
+
+<div class="card" style="display:flex; flex-direction:column; gap:24px;">
+  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; border-bottom:1px solid var(--border); padding-bottom:16px;">
+    <div>
+      <div style="font-size:12px; color:var(--accent); font-weight:600;">Laporan Resmi Zakat Fitrah</div>
+      <h2 style="font-size:22px; margin-top:4px;">{{NAMA_MASJID}}</h2>
+      <div class="subtext">Tanggal Laporan: {{TANGGAL}} · Backend Python Struktur Data</div>
+    </div>
+    <div style="font-size:12px; color:var(--text-soft); text-align:right;">
+      <strong style="color:var(--text); display:block;">Panitia / Kelompok:</strong>
+      {{NAMA_PANITIA}}
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+      <div class="kpi-label">Total Muzakki</div>
+      <div class="num" style="font-size:16px; font-weight:600; margin-top:4px;">{{TOTAL_MUZAKKI}} KK ({{TOTAL_JIWA}} jiwa)</div>
+    </div>
+    <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+      <div class="kpi-label">Beras (Masuk / Keluar / Sisa)</div>
+      <div class="num" style="font-size:14px; font-weight:600; margin-top:4px;">{{BERAS_MASUK}} / {{BERAS_KELUAR}} / {{SISA_BERAS}}</div>
+    </div>
+    <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+      <div class="kpi-label">Uang (Masuk / Keluar / Sisa)</div>
+      <div class="num" style="font-size:13px; font-weight:600; margin-top:4px;">{{UANG_MASUK}} / {{UANG_KELUAR}}</div>
+      <div class="subtext num">Sisa: {{SISA_UANG}}</div>
+    </div>
+    <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+      <div class="kpi-label">Penyaluran Mustahik</div>
+      <div class="num" style="font-size:16px; font-weight:600; margin-top:4px; color:var(--accent);">{{MUSTAHIK_SELESAI}} / {{TOTAL_MUSTAHIK}} selesai</div>
+    </div>
+  </div>
+
+  <div>
+    <h3 style="font-size:15px; margin-bottom:10px;">1. Daftar Pembayar Zakat (Muzakki)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Kode</th><th>Nama</th><th>Alamat</th><th class="text-right">Jiwa</th><th>Jenis</th><th class="text-right">Nominal</th><th>Tanggal</th></tr>
+        </thead>
+        <tbody>{{BARIS_MUZAKKI}}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <h3 style="font-size:15px; margin-bottom:10px;">2. Daftar Penerima &amp; Penyaluran Zakat (Mustahik)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Verifikasi</th><th>Status</th><th class="text-right">Beras</th><th class="text-right">Uang</th><th>Waktu</th></tr>
+        </thead>
+        <tbody>{{BARIS_MUSTAHIK}}</tbody>
+      </table>
+    </div>
+  </div>
+</div>

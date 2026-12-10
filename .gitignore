@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Data lokal (hasil uji coba) — di Render dipakai persistent disk
+data_zakat.json
+
+# Screenshot & artefak kerja
+*.png
+*.log
+.playwright-mcp/
+
+# Folder referensi desain (bukan bagian dari app)
+design-ref/

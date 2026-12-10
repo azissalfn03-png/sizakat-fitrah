@@ -1,0 +1,89 @@
+<div class="page-head">
+  <div>
+    <h1>Data Pembayar Zakat (Muzakki)</h1>
+    <p>Disimpan dalam Python <span class="mono">daftar_muzakki: list[Muzakki]</span> · Total {{TOTAL_RECORD}} record</p>
+  </div>
+</div>
+
+<section id="tambah" class="card">
+  <div class="card-header">
+    <div>
+      <h2>Tambah Data Muzakki Baru</h2>
+      <div class="card-sub">Jika nominal dikosongkan/0, backend Python otomatis menghitung: jiwa &times; {{STANDAR_BERAS}} atau {{STANDAR_UANG}}</div>
+    </div>
+  </div>
+  <form method="POST" action="/muzakki/tambah" class="form-grid">
+    <div class="field">
+      <label for="mzk-nama">Nama Lengkap Kepala Keluarga / Muzakki</label>
+      <input id="mzk-nama" name="nama" type="text" required placeholder="Contoh: H. Ahmad Sudirman" />
+    </div>
+    <div class="field">
+      <label for="mzk-alamat">Alamat / RT-RW</label>
+      <input id="mzk-alamat" name="alamat" type="text" required placeholder="Contoh: Jl. Melati No. 12, RT 02/RW 04" />
+    </div>
+    <div class="field">
+      <label for="mzk-jiwa">Jumlah Anggota Keluarga (Jiwa)</label>
+      <input id="mzk-jiwa" name="jumlah_anggota" type="number" min="1" max="50" value="1" required />
+    </div>
+    <div class="field">
+      <label for="mzk-jenis">Jenis Zakat</label>
+      <select id="mzk-jenis" name="jenis_zakat">
+        <option value="beras">Beras ({{STANDAR_BERAS}} / jiwa)</option>
+        <option value="uang">Uang ({{STANDAR_UANG}} / jiwa)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="mzk-nominal">Nominal Khusus (Opsional, isi 0 untuk hitung otomatis)</label>
+      <input id="mzk-nominal" name="nominal_manual" type="number" step="0.5" min="0" value="0" />
+    </div>
+    <div class="field">
+      <label for="mzk-catatan">Catatan Tambahan (Opsional)</label>
+      <input id="mzk-catatan" name="catatan" type="text" placeholder="Contoh: Pembayaran sekeluarga" />
+    </div>
+    <div class="form-full">
+      <button type="submit" class="btn btn-primary">Simpan ke list[Muzakki]</button>
+    </div>
+  </form>
+</section>
+
+<div class="toolbar">
+  <form method="GET" action="/muzakki" class="toolbar-form">
+    <input type="search" name="cari" value="{{CARI}}" placeholder="Cari nama, alamat, atau kode Muzakki..." />
+    <select name="jenis">
+      <option value="semua" {{SEL_SEMUA}}>Semua Jenis</option>
+      <option value="beras" {{SEL_BERAS}}>Beras</option>
+      <option value="uang" {{SEL_UANG}}>Uang</option>
+    </select>
+    <button type="submit" class="btn">Cari / Filter</button>
+    <a href="/muzakki" class="btn">Reset</a>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Indeks</th>
+        <th>Kode</th>
+        <th>Nama &amp; Alamat</th>
+        <th class="text-right">Jiwa</th>
+        <th>Jenis</th>
+        <th class="text-right">Besaran Zakat</th>
+        <th>Tanggal</th>
+        <th class="text-right">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{BARIS_TABEL}}
+    </tbody>
+    <tfoot>
+      <tr style="background:var(--bg); font-weight:600;">
+        <td colspan="3">Total Ditampilkan ({{JUMLAH_TAMPIL}} Muzakki)</td>
+        <td class="text-right num">{{TOTAL_JIWA}} jiwa</td>
+        <td>—</td>
+        <td class="text-right num">{{TOTAL_BERAS}} · {{TOTAL_UANG}}</td>
+        <td colspan="2"></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>

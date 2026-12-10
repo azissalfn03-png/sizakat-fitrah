@@ -1,0 +1,48 @@
+<div class="page-head">
+  <div>
+    <h1>Pengelolaan Antrean Penyaluran (Queue FIFO)</h1>
+    <p>Prinsip First In, First Out · Sisa stok: <span class="mono">{{SISA_BERAS}}</span> &amp; <span class="mono">{{SISA_UANG}}</span></p>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Visualisasi Jalur Antrean (FRONT &rarr; REAR)</h2>
+      <div class="card-sub">size = {{QUEUE_SIZE}} · front = {{FRONT_IDX}} · rear = {{REAR_IDX}}</div>
+    </div>
+    <form method="POST" action="/antrean/peek">
+      <button type="submit" class="btn btn-sm">Peek Front</button>
+    </form>
+  </div>
+  {{BLOK_JALUR}}
+</section>
+
+<section class="two-col">
+  <div class="card col-6">
+    <div class="card-header">
+      <div>
+        <h2>Proses Penyaluran (Dequeue)</h2>
+        <div class="card-sub">Melayani posisi FRONT dan menandai status Sudah Menerima</div>
+      </div>
+    </div>
+    {{PANEL_DEQUEUE}}
+  </div>
+
+  <div class="card col-6">
+    <div class="card-header">
+      <div>
+        <h2>Tambah Antrean (Enqueue)</h2>
+        <div class="card-sub">Hanya mustahik terverifikasi yang belum menerima zakat</div>
+      </div>
+    </div>
+    {{PANEL_ENQUEUE}}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Riwayat Operasi Queue</h2>
+  </div>
+  <div class="kv-list">{{BARIS_LOG}}</div>
+</section>

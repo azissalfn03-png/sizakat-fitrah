@@ -1,0 +1,77 @@
+<div class="page-head">
+  <div>
+    <h1>Sistem Pendataan dan Penyaluran Zakat Fitrah Berbasis Struktur Data</h1>
+    <p>{{NAMA_MASJID}} · Standar Zakat: <span class="mono">{{STANDAR_BERAS}}</span> atau <span class="mono">{{STANDAR_UANG}}</span> per jiwa</p>
+  </div>
+  <div class="actions-inline">
+    <a href="/pengaturan" class="btn">Atur Standar Zakat</a>
+    <form method="POST" action="/reset" style="display:inline;">
+      <button type="submit" class="btn">Reset Data Contoh</button>
+    </form>
+  </div>
+</div>
+
+<section class="kpi-grid">
+  <div class="card">
+    <div class="kpi-label">Total Pembayar (Muzakki)</div>
+    <div class="kpi-value">{{TOTAL_MUZAKKI}} KK</div>
+    <div class="kpi-sub">{{TOTAL_JIWA}} jiwa tercatat di list</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Zakat Beras Terkumpul</div>
+    <div class="kpi-value">{{BERAS_MASUK}}</div>
+    <div class="kpi-sub">Disalurkan {{BERAS_KELUAR}} · Sisa {{SISA_BERAS}}</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Zakat Uang Terkumpul</div>
+    <div class="kpi-value">{{UANG_MASUK}}</div>
+    <div class="kpi-sub">Disalurkan {{UANG_KELUAR}} · Sisa {{SISA_UANG}}</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Realisasi Mustahik</div>
+    <div class="kpi-value" style="color:var(--accent);">{{MUSTAHIK_SELESAI}} / {{TOTAL_MUSTAHIK}}</div>
+    <div class="kpi-sub">{{MUSTAHIK_VERIF}} terverifikasi · {{JUMLAH_ANTREAN}} dalam antrean</div>
+  </div>
+</section>
+
+<section class="two-col">
+  <div class="card col-7">
+    <div class="card-header">
+      <div>
+        <h2>Antrean Penyaluran Berikutnya (FIFO)</h2>
+        <div class="card-sub">Prinsip First In, First Out: warga posisi FRONT dilayani terlebih dahulu</div>
+      </div>
+      <a href="/antrean" class="btn btn-soft btn-sm">Kelola Antrean</a>
+    </div>
+    {{BLOK_ANTREAN}}
+  </div>
+
+  <div class="card col-5">
+    <div class="card-header">
+      <div>
+        <h2>Sebaran Kategori Mustahik</h2>
+        <div class="card-sub">Status penyaluran per golongan penerima (Asnaf)</div>
+      </div>
+      <a href="/mustahik" class="btn btn-sm">Lihat Semua</a>
+    </div>
+    {{BARIS_ASNAF}}
+  </div>
+</section>
+
+<section class="card">
+  <div class="two-col">
+    <div class="col-7">
+      <h2 style="font-size:16px; margin-bottom:8px;">Latar Belakang &amp; Nilai Al-Islam dan Kemuhammadiyahan (AIK)</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+        Pengelolaan zakat fitrah di bulan Ramadan oleh panitia masjid sering kali masih dilakukan secara manual menggunakan buku tulis sehingga rawan kesalahan pencatatan, data ganda, dan kesulitan menghitung rekapitulasi.
+      </p>
+      <p style="font-size:13px; color:var(--text-muted);">
+        Aplikasi ini memisahkan tampilan HTML + CSS murni di sisi frontend dan struktur data Python (list, @dataclass, dan Queue FIFO) di sisi backend, selaras dengan nilai AIK tentang kepedulian, keikhlasan, keadilan, dan tolong-menolong.
+      </p>
+    </div>
+    <div class="col-5">
+      <h3 style="font-size:14px; padding-bottom:8px; border-bottom:1px solid var(--surface-muted);">Daftar Anggota Kelompok</h3>
+      <div class="kv-list">{{BARIS_ANGGOTA}}</div>
+    </div>
+  </div>
+</section>
