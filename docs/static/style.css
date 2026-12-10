@@ -17,7 +17,7 @@
   --warn: #b45309;
   --danger: #b91c1c;
   --danger-bg: #fef2f2;
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
@@ -262,7 +262,7 @@ a {
 }
 
 .btn-sm {
-  padding: 5px 10px;
+  padding: 7px 12px;
   font-size: 12px;
 }
 
@@ -668,4 +668,9 @@ tr:hover td {
   .card, .table-wrap {
     border: 1px solid #cbd5e1;
   }
+}
+
+/* Node antrean: tombol aksi kecil tetap lega */
+.queue-node .btn[style] {
+  padding: 4px 10px !important;
 }
