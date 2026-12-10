@@ -43,10 +43,9 @@ def halaman(aktif, judul, konten, pesan=""):
         ("ringkasan", "/", "Ringkasan Zakat", None),
         ("muzakki", "/muzakki", "Data Muzakki", r["total_muzakki"]),
         ("mustahik", "/mustahik", "Data Mustahik", r["total_mustahik"]),
-        ("antrean", "/antrean", "Antrean FIFO", r["jumlah_antrean"]),
+        ("antrean", "/antrean", "Antrean Penyaluran", r["jumlah_antrean"]),
         ("laporan", "/laporan", "Laporan Zakat", None),
-        ("struktur", "/struktur", "Struktur Data & Kode", None),
-        ("pengaturan", "/pengaturan", "Pengaturan", None),
+                ("pengaturan", "/pengaturan", "Pengaturan", None),
     ]
     nav = ""
     for kunci, url, label, n in menu:
@@ -81,7 +80,7 @@ def bangun_ringkasan():
         blok_antrean = f"""
         <div style="padding:16px; background:var(--bg); border:1px solid var(--border); border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
           <div>
-            <div class="mono" style="font-size:12px; color:var(--accent); font-weight:600;">FRONT · Antrean #{front.nomor_antrean} · Masuk {e(front.waktu_masuk)}</div>
+            <div class="mono" style="font-size:12px; color:var(--accent); font-weight:600;">Menunggu dilayani · Antrean #{front.nomor_antrean} · Masuk {e(front.waktu_masuk)}</div>
             <div style="font-size:18px; font-weight:700; margin-top:4px;">{e(fm.nama)}</div>
             <div class="subtext">{e(fm.kategori)} · {e(fm.alamat)}</div>
           </div>
@@ -91,7 +90,7 @@ def bangun_ringkasan():
           </div>
         </div>"""
     else:
-        blok_antrean = '<div class="empty-box">Antrean penyaluran saat ini kosong. Tambahkan mustahik terverifikasi pada menu Antrean FIFO.</div>'
+        blok_antrean = '<div class="empty-box">Antrean penyaluran saat ini kosong. Tambahkan mustahik terverifikasi pada menu Antrean Penyaluran.</div>'
 
     baris_asnaf = ""
     for kat in DAFTAR_ASNAF:
@@ -108,8 +107,8 @@ def bangun_ringkasan():
         </div>"""
 
     baris_anggota = "".join(
-        f'<div class="kv-row"><span>0{i}. <strong>{e(nama)}</strong></span><span class="mono" style="color:var(--text-soft);">{e(nim)}</span></div>'
-        for i, (nama, nim) in enumerate(ANGGOTA_KELOMPOK, 1))
+        f'<div class="kv-row"><span>0{i}. <strong>{e(nama)}</strong></span></div>'
+        for i, nama in enumerate(ANGGOTA_KELOMPOK, 1))
 
     return render("ringkasan.html", {
         "NAMA_MASJID": e(sistem.nama_masjid),
@@ -227,7 +226,7 @@ def bangun_antrean():
         for idx, item in enumerate(items):
             m = sistem.cari_mustahik_by_id(item.mustahik_id)
             is_front, is_rear = idx == 0, idx == len(items) - 1
-            posisi = "FRONT [0]" if is_front else (f"REAR [{idx}]" if is_rear else f"POS [{idx}]")
+            posisi = "Paling Depan" if is_front else f"Urutan Ke-{idx + 1}"
             jatah = kg(item.jatah_beras_kg) if item.jenis_jatah == "beras" else rp(item.jatah_uang_rp)
             panah = '<div class="queue-arrow">&rarr;</div>' if idx < len(items) - 1 else ""
             kartu += f"""
@@ -248,14 +247,14 @@ def bangun_antrean():
             {panah}"""
         blok_jalur = f'<div class="queue-lane">{kartu}</div>'
     else:
-        blok_jalur = '<div class="empty-box">Queue antrean kosong (front = -1, size = 0). Tambahkan mustahik lewat panel Enqueue di bawah.</div>'
+        blok_jalur = '<div class="empty-box">Antrean saat ini kosong. Tambahkan warga melalui panel Tambah ke Antrean di bawah.</div>'
 
     front = sistem.antrean.peek()
     fm = sistem.cari_mustahik_by_id(front.mustahik_id) if front else None
     if front and fm:
         panel_dequeue = f"""
         <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:10px; margin-bottom:14px;">
-          <div class="mono" style="font-size:12px; color:var(--accent); font-weight:600;">SEDANG DILAYANI · ANTREAN #{front.nomor_antrean}</div>
+          <div class="mono" style="font-size:12px; color:var(--accent); font-weight:600;">SEDANG DILAYANI · Antrean #{front.nomor_antrean}</div>
           <div style="font-size:16px; font-weight:700; margin-top:4px;">{e(fm.nama)}</div>
           <div class="subtext">{e(fm.kategori)} · {e(fm.alamat)}</div>
         </div>
@@ -264,10 +263,10 @@ def bangun_antrean():
             <input id="srv-beras" name="beras_kg" type="number" step="0.5" min="0" value="{front.jatah_beras_kg}" /></div>
           <div class="field"><label for="srv-uang">Salurkan Uang (Rp)</label>
             <input id="srv-uang" name="uang_rp" type="number" step="1000" min="0" value="{front.jatah_uang_rp}" /></div>
-          <div class="form-full"><button type="submit" class="btn btn-primary" style="width:100%;">Selesaikan Penyaluran (Dequeue FRONT)</button></div>
+          <div class="form-full"><button type="submit" class="btn btn-primary" style="width:100%;">Selesaikan Penyaluran</button></div>
         </form>"""
     else:
-        panel_dequeue = '<div class="empty-box">Tidak ada mustahik di posisi FRONT untuk disalurkan.</div>'
+        panel_dequeue = '<div class="empty-box">Tidak ada warga di urutan terdepan untuk dilayani.</div>'
 
     kandidat = [m for m in sistem.daftar_mustahik if m.terverifikasi and m.status_penyaluran == "Belum Menerima"]
     if kandidat:
@@ -282,7 +281,7 @@ def bangun_antrean():
             <input id="enq-beras" name="jatah_beras_kg" type="number" step="0.5" min="0" value="{sistem.standar_beras_kg}" /></div>
           <div class="field form-full"><label for="enq-uang">Jatah Uang (Rp) — dipakai jika pilih Uang Tunai</label>
             <input id="enq-uang" name="jatah_uang_rp" type="number" step="5000" min="0" value="{sistem.standar_uang_rp}" /></div>
-          <div class="form-full"><button type="submit" class="btn btn-soft" style="width:100%;">Masukkan ke Antrean (Enqueue REAR)</button></div>
+          <div class="form-full"><button type="submit" class="btn btn-soft" style="width:100%;">Masukkan ke Antrean</button></div>
         </form>"""
     else:
         panel_enqueue = '<div class="empty-box">Semua mustahik terverifikasi sudah masuk antrean atau telah menerima zakat.</div>'
@@ -309,7 +308,7 @@ def bangun_laporan():
         for m in sistem.daftar_mustahik) or '<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-soft);">Belum ada data.</td></tr>'
     return render("laporan.html", {
         "NAMA_MASJID": e(sistem.nama_masjid), "TANGGAL": e(sistem._tanggal_sekarang()),
-        "NAMA_PANITIA": e(", ".join(n for n, _ in ANGGOTA_KELOMPOK)),
+        "NAMA_PANITIA": e(", ".join(ANGGOTA_KELOMPOK)),
         "TOTAL_MUZAKKI": r["total_muzakki"], "TOTAL_JIWA": r["total_jiwa"],
         "BERAS_MASUK": kg(r["beras_masuk"]), "BERAS_KELUAR": kg(r["beras_keluar"]), "SISA_BERAS": kg(r["sisa_beras"]),
         "UANG_MASUK": rp(r["uang_masuk"]), "UANG_KELUAR": rp(r["uang_keluar"]), "SISA_UANG": rp(r["sisa_uang"]),
@@ -345,15 +344,13 @@ def bangun_struktur(tipe="muzakki", idx_str="0"):
             f'<div class="kv-row mono"><span style="color:var(--text-soft);">{e(f)} <small>({e(type(v).__name__)})</small></span><span>{e(v if v != "" else "\x22\x22")}</span></div>'
             for f, v in terpilih.__dict__.items())
     else:
-        field = '<p class="subtext">Array kosong.</p>'
+        field = '<p class="subtext">Belum ada data.</p>'
 
     q = sistem.antrean.items
     bq = "".join(
-        f'<tr><td class="mono" style="color:var(--accent); font-weight:600;">{"FRONT [0]" if p == 0 else ("REAR [%d]" % p if p == len(q)-1 else "[%d]" % p)}</td><td class="mono">#{x.nomor_antrean}</td><td class="mono">{e(x.mustahik_id)}</td><td>{e(sistem.cari_mustahik_by_id(x.mustahik_id).nama if sistem.cari_mustahik_by_id(x.mustahik_id) else "-")}</td><td class="mono">{e(x.waktu_masuk)}</td></tr>'
+        f'<tr><td class="mono" style="color:var(--accent); font-weight:600;">{"Terdepan" if p == 0 else "Urutan %d" % (p + 1)}</td><td class="mono">#{x.nomor_antrean}</td><td class="mono">{e(x.mustahik_id)}</td><td>{e(sistem.cari_mustahik_by_id(x.mustahik_id).nama if sistem.cari_mustahik_by_id(x.mustahik_id) else "-")}</td><td class="mono">{e(x.waktu_masuk)}</td></tr>'
         for p, x in enumerate(q))
 
-    with open(os.path.join(BASE_DIR, "struktur_data.py"), encoding="utf-8") as f:
-        kode = f.read()
     return render("struktur.html", {
         "CLS_MUZAKKI": "btn-soft" if tipe == "muzakki" else "",
         "CLS_MUSTAHIK": "btn-soft" if tipe == "mustahik" else "",
@@ -363,7 +360,6 @@ def bangun_struktur(tipe="muzakki", idx_str="0"):
         "FRONT_IDX": sistem.antrean.front_index(), "REAR_IDX": sistem.antrean.rear_index(),
         "QUEUE_SIZE": sistem.antrean.size(), "IS_EMPTY": sistem.antrean.is_empty(),
         "BARIS_QUEUE": bq or '<tr><td colspan="5" style="text-align:center; color:var(--text-soft);">Queue kosong.</td></tr>',
-        "KODE_PYTHON": e(kode),
     })
 
 
@@ -385,7 +381,7 @@ def v_mustahik():
 
 @app.route("/antrean")
 def v_antrean():
-    return Response(halaman("antrean", "Antrean Penyaluran FIFO", bangun_antrean(), request.args.get("pesan", "")), mimetype="text/html")
+    return Response(halaman("antrean", "Antrean Penyaluran", bangun_antrean(), request.args.get("pesan", "")), mimetype="text/html")
 
 @app.route("/laporan")
 def v_laporan():
@@ -393,7 +389,7 @@ def v_laporan():
 
 @app.route("/struktur")
 def v_struktur():
-    html = halaman("struktur", "Struktur Data & Kode Python", bangun_struktur(request.args.get("tipe", "muzakki"), request.args.get("idx", "0")), request.args.get("pesan", ""))
+    html = halaman("struktur", "Kode Program", bangun_struktur(request.args.get("tipe", "muzakki"), request.args.get("idx", "0")), request.args.get("pesan", ""))
     return Response(html, mimetype="text/html")
 
 @app.route("/pengaturan")
@@ -416,11 +412,6 @@ def v_csv():
     return Response(data, mimetype="text/csv",
                     headers={"Content-Disposition": 'attachment; filename="laporan-zakat-fitrah.csv"'})
 
-@app.route("/unduh/struktur_data.py")
-def v_unduh_py():
-    with open(os.path.join(BASE_DIR, "struktur_data.py"), "rb") as f:
-        return Response(f.read(), mimetype="text/x-python",
-                        headers={"Content-Disposition": 'attachment; filename="struktur_data.py"'})
 
 @app.route("/health")
 def v_health():

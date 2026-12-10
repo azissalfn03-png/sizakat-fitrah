@@ -1,7 +1,7 @@
 <div class="page-head">
   <div>
     <h1>Data Pembayar Zakat (Muzakki)</h1>
-    <p>Disimpan dalam Python <span class="mono">daftar_muzakki: list[Muzakki]</span> · Total {{TOTAL_RECORD}} record</p>
+    <p>Total {{TOTAL_RECORD}} muzakki tercatat</p>
   </div>
 </div>
 
@@ -9,7 +9,7 @@
   <div class="card-header">
     <div>
       <h2>Tambah Data Muzakki Baru</h2>
-      <div class="card-sub">Jika nominal dikosongkan/0, backend Python otomatis menghitung: jiwa &times; {{STANDAR_BERAS}} atau {{STANDAR_UANG}}</div>
+      <div class="card-sub">Jika nominal dikosongkan/0, sistem otomatis menghitung: jiwa &times; {{STANDAR_BERAS}} atau {{STANDAR_UANG}}</div>
     </div>
   </div>
   <form method="POST" action="/muzakki/tambah" class="form-grid">
@@ -41,7 +41,7 @@
       <input id="mzk-catatan" name="catatan" type="text" placeholder="Contoh: Pembayaran sekeluarga" />
     </div>
     <div class="form-full">
-      <button type="submit" class="btn btn-primary">Simpan ke list[Muzakki]</button>
+      <button type="submit" class="btn btn-primary">Simpan Data Muzakki</button>
     </div>
   </form>
 </section>
@@ -55,7 +55,7 @@
       <option value="uang" {{SEL_UANG}}>Uang</option>
     </select>
     <button type="submit" class="btn">Cari / Filter</button>
-    <a href="/muzakki" class="btn">Reset</a>
+    <a href="./muzakki.html" class="btn">Reset</a>
   </form>
 </div>
 

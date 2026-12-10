@@ -1,22 +1,10 @@
-/* ============================================================================
- * SIZAKAT — VERSI CLIENT-SIDE (untuk GitHub Pages)
- * Struktur data yang sama dengan struktur_data.py, ditulis dalam JavaScript:
- *   A. Array        -> daftarMuzakki[], daftarMustahik[]
- *   B. Record/Struct-> class Muzakki / Mustahik / ItemAntrean / CatatanQueue
- *   C. Queue (FIFO) -> class QueueAntrean (enqueue REAR, dequeue FRONT, peek)
- * Penyimpanan: localStorage browser.
- * ==========================================================================*/
+/* SiZakat Fitrah — aplikasi pendataan & penyaluran zakat fitrah (versi web).
+ * Data tersimpan di localStorage browser. */
 
 const DAFTAR_ASNAF = ["Fakir","Miskin","Amil","Muallaf","Riqab","Gharim","Fisabilillah","Ibnu Sabil"];
-const ANGGOTA_KELOMPOK = [
-  ["Adesta Eka Saputra","25533955"],
-  ["Ariyoga Dwi Ahmad","25533972"],
-  ["Alfan Azis Herdiansyah","25533977"],
-  ["Akhmad Hanifudin Arsyad","25534003"],
-];
 const KUNCI_STORAGE = "sizakat_data_v1";
 
-/* ---------- B. RECORD / STRUCT ---------- */
+/* ---------- DATA MUZAKKI, MUSTAHIK, ANTREAN ---------- */
 class Muzakki {
   constructor(id, nama, alamat, jumlahAnggota, jenisZakat, berasKg, uangRp, tanggalBayar, catatan = "") {
     this.id = id; this.nama = nama; this.alamat = alamat;
@@ -43,7 +31,7 @@ class CatatanQueue {
   constructor(operasi, keterangan, waktu) { this.operasi = operasi; this.keterangan = keterangan; this.waktu = waktu; }
 }
 
-/* ---------- C. QUEUE FIFO ---------- */
+/* ---------- ANTREAN PENYALURAN ---------- */
 class QueueAntrean {
   constructor() { this.items = []; }
   is_empty() { return this.items.length === 0; }
@@ -138,11 +126,11 @@ const sistem = {
     this.antrean.enqueue(new ItemAntrean(5,"MST-005","beras",2.5,0,"09:47"));
     this.nomor_antrean_berikutnya = 6;
     this.riwayat_queue = [
-      new CatatanQueue("ENQUEUE","Antrean #5 (Ustadz Ridwan) masuk ke posisi REAR","09:47"),
-      new CatatanQueue("ENQUEUE","Antrean #4 (Ibu Maryam) masuk ke posisi REAR","09:41"),
-      new CatatanQueue("ENQUEUE","Antrean #3 (Pak Slamet Riyadi) masuk ke posisi REAR","09:35"),
-      new CatatanQueue("DEQUEUE","Antrean #2 (Ibu Tukinem) dilayani - 2.5 kg beras & Rp 45.000","09:28"),
-      new CatatanQueue("DEQUEUE","Antrean #1 (Mbah Karto Pawiro) dilayani - 5 kg beras","09:15"),
+      new CatatanQueue("TAMBAH","Antrean #5 (Ustadz Ridwan) masuk ke antrean","09:47"),
+      new CatatanQueue("TAMBAH","Antrean #4 (Ibu Maryam) masuk ke antrean","09:41"),
+      new CatatanQueue("TAMBAH","Antrean #3 (Pak Slamet Riyadi) masuk ke antrean","09:35"),
+      new CatatanQueue("SALUR","Antrean #2 (Ibu Tukinem) dilayani - 2.5 kg beras & Rp 45.000","09:28"),
+      new CatatanQueue("SALUR","Antrean #1 (Mbah Karto Pawiro) dilayani - 5 kg beras","09:15"),
     ];
     this.simpan();
   },
@@ -182,12 +170,12 @@ const sistem = {
     const id = this._kode("MZK", this.daftar_muzakki);
     this.daftar_muzakki.push(new Muzakki(id, nama, alamat, jiwa, jenis, beras, uang, this._tanggal(), (catatan || "").trim()));
     this.simpan();
-    return { ok: true, pesan: `Muzakki ${nama} (${id}) berhasil disimpan ke array.${peringatan}` };
+    return { ok: true, pesan: `Muzakki ${nama} (${id}) berhasil disimpan.${peringatan}` };
   },
   hapus_muzakki(id) {
     this.daftar_muzakki = this.daftar_muzakki.filter(m => m.id !== id);
     this.simpan();
-    return `Data Muzakki ${id} telah dihapus dari array.`;
+    return `Data Muzakki ${id} telah dihapus.`;
   },
   cari_muzakki(kata = "", jenis = "semua") {
     const q = kata.trim().toLowerCase();
@@ -204,7 +192,7 @@ const sistem = {
     this.daftar_mustahik.push(new Mustahik(id, nama, alamat,
       DAFTAR_ASNAF.includes(kategori) ? kategori : "Fakir", !!terverifikasi, "Belum Menerima"));
     this.simpan();
-    return { ok: true, pesan: `Mustahik ${nama} (${id}) berhasil disimpan ke array.` };
+    return { ok: true, pesan: `Mustahik ${nama} (${id}) berhasil disimpan.` };
   },
   ubah_verifikasi_mustahik(id) {
     const m = this.daftar_mustahik.find(x => x.id === id);
@@ -242,9 +230,9 @@ const sistem = {
       jenis === "beras" ? parseFloat(berasKg) || 0 : 0,
       jenis === "uang" ? parseInt(uangRp, 10) || 0 : 0, jam));
     target.status_penyaluran = "Dalam Antrean";
-    this.riwayat_queue.unshift(new CatatanQueue("ENQUEUE", `Antrean #${nomor} (${target.nama}) masuk ke posisi REAR`, jam));
+    this.riwayat_queue.unshift(new CatatanQueue("TAMBAH", `Antrean #${nomor} (${target.nama}) masuk ke antrean`, jam));
     this.simpan();
-    return { ok: true, pesan: `${target.nama} berhasil masuk antrean #${nomor} (REAR).` };
+    return { ok: true, pesan: `${target.nama} berhasil masuk antrean #${nomor}.` };
   },
   dequeue_dan_salurkan(berasKg, uangRp) {
     const front = this.antrean.dequeue();
@@ -261,7 +249,7 @@ const sistem = {
     if (berasKg > 0) rincian.push(`${berasKg} kg beras`);
     if (uangRp > 0) rincian.push("Rp " + Number(uangRp).toLocaleString("id-ID"));
     const nama = target ? target.nama : front.mustahik_id;
-    this.riwayat_queue.unshift(new CatatanQueue("DEQUEUE",
+    this.riwayat_queue.unshift(new CatatanQueue("SALUR",
       `Antrean #${front.nomor_antrean} (${nama}) dilayani - ${rincian.join(" & ") || "0"}`, jam));
     this.simpan();
     return { ok: true, pesan: `Penyaluran untuk ${nama} (${rincian.join(" & ") || "0"}) selesai dicatat.` };
@@ -269,12 +257,12 @@ const sistem = {
   peek_antrean() {
     const front = this.antrean.peek();
     let pesan;
-    if (!front) pesan = "PEEK FRONT: Antrean saat ini kosong (is_empty() == true).";
+    if (!front) pesan = "Antrean saat ini kosong, tidak ada warga yang menunggu.";
     else {
       const m = this.cari_mustahik_by_id(front.mustahik_id);
-      pesan = `PEEK FRONT: Antrean #${front.nomor_antrean} - ${m ? m.nama : front.mustahik_id} (${m ? m.kategori : "-"})`;
+      pesan = `Antrean terdepan: #${front.nomor_antrean} - ${m ? m.nama : front.mustahik_id} (${m ? m.kategori : "-"})`;
     }
-    this.riwayat_queue.unshift(new CatatanQueue("PEEK", pesan, this._jam()));
+    this.riwayat_queue.unshift(new CatatanQueue("LIHAT", pesan, this._jam()));
     this.simpan();
     return pesan;
   },
@@ -373,7 +361,7 @@ function renderRingkasan() {
   const r = sistem.hitung_ringkasan();
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   set("kpi-muzakki", `${r.total_muzakki} KK`);
-  set("kpi-jiwa", `${r.total_jiwa} jiwa tercatat di list`);
+  set("kpi-jiwa", `${r.total_jiwa} jiwa tercatat`);
   set("kpi-beras", kg(r.beras_masuk));
   set("kpi-beras-sub", `Disalurkan ${kg(r.beras_keluar)} · Sisa ${kg(r.sisa_beras)}`);
   set("kpi-uang", rp(r.uang_masuk));
@@ -393,7 +381,7 @@ function renderRingkasan() {
     blok.innerHTML = `
       <div style="padding:16px; background:var(--bg); border:1px solid var(--border); border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
         <div>
-          <div class="mono" style="font-size:12px; color:var(--accent); font-weight:600;">FRONT · Antrean #${front.nomor_antrean} · Masuk ${e(front.waktu_masuk)}</div>
+          <div class="mono" style="font-size:12px; color:var(--accent); font-weight:600;">Menunggu dilayani · Antrean #${front.nomor_antrean} · Masuk ${e(front.waktu_masuk)}</div>
           <div style="font-size:18px; font-weight:700; margin-top:4px;">${e(m ? m.nama : front.mustahik_id)}</div>
           <div class="subtext">${e(m ? m.kategori : "-")} · ${e(m ? m.alamat : "")}</div>
         </div>
@@ -403,7 +391,7 @@ function renderRingkasan() {
         </div>
       </div>`;
   } else {
-    blok.innerHTML = '<div class="empty-box">Antrean penyaluran saat ini kosong. Tambahkan mustahik terverifikasi pada menu Antrean FIFO.</div>';
+    blok.innerHTML = '<div class="empty-box">Antrean penyaluran saat ini kosong. Tambahkan mustahik terverifikasi pada menu Antrean Penyaluran.</div>';
   }
 
   // progres asnaf
@@ -422,9 +410,6 @@ function renderRingkasan() {
   }
   document.getElementById("baris-asnaf").innerHTML = baris || '<p class="subtext">Belum ada data mustahik.</p>';
 
-  // anggota kelompok
-  document.getElementById("baris-anggota").innerHTML = ANGGOTA_KELOMPOK.map(([n, nim], i) =>
-    `<div class="kv-row"><span>0${i + 1}. <strong>${e(n)}</strong></span><span class="mono" style="color:var(--text-soft);">${e(nim)}</span></div>`).join("");
 }
 
 function renderMuzakki() {
@@ -454,7 +439,9 @@ function renderMuzakki() {
   document.querySelector("#tabel-muzakki tbody").innerHTML = baris ||
     '<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--text-soft);">Tidak ada data muzakki yang sesuai pencarian.</td></tr>';
   const set2 = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set2("mzk-total-record", sistem.daftar_muzakki.length);
+  set2("mzk-total-kata", `${sistem.daftar_muzakki.length} muzakki`);
+  const mzkLabel = document.getElementById("mzk-total-kata");
+  if (mzkLabel) mzkLabel.textContent = `${sistem.daftar_muzakki.length} muzakki tercatat`;
   set2("mzk-std-beras", kg(sistem.standar_beras_kg));
   set2("mzk-std-uang", rp(sistem.standar_uang_rp));
   document.getElementById("foot-jumlah").textContent = hasil.length;
@@ -505,7 +492,7 @@ function renderMustahik() {
   }).join("");
   document.querySelector("#tabel-mustahik tbody").innerHTML = baris ||
     '<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--text-soft);">Tidak ada data mustahik yang sesuai filter.</td></tr>';
-  document.getElementById("mst-total-record").textContent = sistem.daftar_mustahik.length;
+  document.getElementById("mst-total-kata").textContent = `${sistem.daftar_mustahik.length} warga`;
   const opsi = document.getElementById("mst-kat");
   if (opsi) opsi.innerHTML = DAFTAR_ASNAF.map(k => `<option value="${e(k)}">${e(k)}</option>`).join("");
 }
@@ -524,7 +511,7 @@ function renderAntrean() {
     const kartu = sistem.antrean.items.map((item, idx) => {
       const m = sistem.cari_mustahik_by_id(item.mustahik_id);
       const isFront = idx === 0, isRear = idx === sistem.antrean.items.length - 1;
-      const posisi = isFront ? "FRONT [0]" : (isRear ? `REAR [${idx}]` : `POS [${idx}]`);
+      const posisi = isFront ? "Paling Depan" : (isRear ? `Urutan Ke-${idx + 1}` : `Urutan Ke-${idx + 1}`);
       const jatah = item.jenis_jatah === "beras" ? kg(item.jatah_beras_kg) : rp(item.jatah_uang_rp);
       const panah = idx < sistem.antrean.items.length - 1 ? '<div class="queue-arrow">&rarr;</div>' : "";
       return `
@@ -555,7 +542,7 @@ function renderAntrean() {
     const m = sistem.cari_mustahik_by_id(front.mustahik_id);
     panelDeq.innerHTML = `
       <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:10px; margin-bottom:14px;">
-        <div class="mono" style="font-size:12px; color:var(--accent); font-weight:600;">SEDANG DILAYANI · ANTREAN #${front.nomor_antrean}</div>
+        <div class="mono" style="font-size:12px; color:var(--accent); font-weight:600;">SEDANG DILAYANI · Antrean #${front.nomor_antrean}</div>
         <div style="font-size:16px; font-weight:700; margin-top:4px;">${e(m ? m.nama : front.mustahik_id)}</div>
         <div class="subtext">${e(m ? m.kategori : "-")} · ${e(m ? m.alamat : "")}</div>
       </div>
@@ -564,10 +551,10 @@ function renderAntrean() {
           <input name="beras_kg" type="number" step="0.5" min="0" value="${front.jatah_beras_kg}" /></div>
         <div class="field"><label>Salurkan Uang (Rp)</label>
           <input name="uang_rp" type="number" step="1000" min="0" value="${front.jatah_uang_rp}" /></div>
-        <div class="form-full"><button type="submit" class="btn btn-primary" style="width:100%;">Selesaikan Penyaluran (Dequeue FRONT)</button></div>
+        <div class="form-full"><button type="submit" class="btn btn-primary" style="width:100%;">Selesaikan Penyaluran</button></div>
       </form>`;
   } else {
-    panelDeq.innerHTML = '<div class="empty-box">Tidak ada mustahik di posisi FRONT untuk disalurkan.</div>';
+    panelDeq.innerHTML = '<div class="empty-box">Tidak ada warga di urutan terdepan untuk dilayani.</div>';
   }
 
   // panel enqueue
@@ -584,7 +571,7 @@ function renderAntrean() {
           <input name="jatah_beras_kg" type="number" step="0.5" min="0" value="${sistem.standar_beras_kg}" /></div>
         <div class="field form-full"><label>Jatah Uang (Rp) — dipakai jika pilih Uang Tunai</label>
           <input name="jatah_uang_rp" type="number" step="5000" min="0" value="${sistem.standar_uang_rp}" /></div>
-        <div class="form-full"><button type="submit" class="btn btn-soft" style="width:100%;">Masukkan ke Antrean (Enqueue REAR)</button></div>
+        <div class="form-full"><button type="submit" class="btn btn-soft" style="width:100%;">Masukkan ke Antrean</button></div>
       </form>`;
   } else {
     panelEnq.innerHTML = '<div class="empty-box">Semua mustahik terverifikasi sudah masuk antrean atau telah menerima zakat.</div>';
@@ -601,7 +588,7 @@ function renderLaporan() {
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   set("lp-masjid", sistem.nama_masjid);
   set("lp-tanggal", sistem._tanggal());
-  set("lp-panitia", ANGGOTA_KELOMPOK.map(x => x[0]).join(", "));
+  
   set("lp-total-muzakki", `${r.total_muzakki} KK (${r.total_jiwa} jiwa)`);
   set("lp-beras", `${kg(r.beras_masuk)} / ${kg(r.beras_keluar)} / ${kg(r.sisa_beras)}`);
   set("lp-uang", `${rp(r.uang_masuk)} / ${rp(r.uang_keluar)}`);
@@ -614,54 +601,6 @@ function renderLaporan() {
   document.getElementById("lp-baris-mustahik").innerHTML = sistem.daftar_mustahik.map(m => {
     return `<tr><td class="mono">${e(m.id)}</td><td><strong>${e(m.nama)}</strong></td><td>${e(m.kategori)}</td><td>${m.terverifikasi ? "Terverifikasi" : "Belum"}</td><td><strong>${e(m.status_penyaluran)}</strong></td><td class="text-right num">${m.diterima_beras_kg > 0 ? e(kg(m.diterima_beras_kg)) : "—"}</td><td class="text-right num">${m.diterima_uang_rp > 0 ? e(rp(m.diterima_uang_rp)) : "—"}</td><td class="mono">${e(m.waktu_penyaluran || "—")}</td></tr>`;
   }).join("") || '<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-soft);">Belum ada data.</td></tr>';
-}
-
-async function renderStruktur() {
-  const q = new URLSearchParams(location.search);
-  const tipe = q.get("tipe") === "mustahik" ? "mustahik" : "muzakki";
-  let idx = parseInt(q.get("idx") || "0", 10) || 0;
-  const daftar = tipe === "muzakki" ? sistem.daftar_muzakki : sistem.daftar_mustahik;
-  if (daftar.length) idx = Math.max(0, Math.min(idx, daftar.length - 1));
-
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set("len-muzakki", sistem.daftar_muzakki.length);
-  set("len-mustahik", sistem.daftar_mustahik.length);
-  document.getElementById("btn-muzakki").classList.toggle("btn-soft", tipe === "muzakki");
-  document.getElementById("btn-mustahik").classList.toggle("btn-soft", tipe === "mustahik");
-  document.getElementById("struct-tipe").textContent = `daftar_${tipe}[${idx}]`;
-
-  document.getElementById("slot-grid").innerHTML = daftar.map((item, i) => `
-    <a href="?tipe=${tipe}&amp;idx=${i}" class="slot-item ${i === idx ? "selected" : ""}">
-      <div style="display:flex; justify-content:space-between; font-size:11px;" class="mono">
-        <span>idx [${i}]</span><span style="color:var(--text-soft);">${e(item.id)}</span></div>
-      <div style="font-size:13px; font-weight:600; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${e(item.nama)}</div>
-    </a>`).join("") || '<p class="subtext">List kosong.</p>';
-
-  const terpilih = daftar[idx];
-  document.getElementById("field-list").innerHTML = terpilih ? Object.entries(terpilih).map(([f, v]) =>
-    `<div class="kv-row mono"><span style="color:var(--text-soft);">${e(f)} <small>(${e(typeof v)})</small></span><span>${e(v === "" ? '""' : v)}</span></div>`).join("")
-    : '<p class="subtext">Array kosong.</p>';
-
-  set("q2-front", sistem.antrean.front_index());
-  set("q2-rear", sistem.antrean.rear_index());
-  set("q2-size", sistem.antrean.size());
-  set("q2-empty", sistem.antrean.is_empty());
-  const items = sistem.antrean.items;
-  document.getElementById("baris-queue").innerHTML = items.length ? items.map((x, p) => {
-    const m = sistem.cari_mustahik_by_id(x.mustahik_id);
-    const label = p === 0 ? "FRONT [0]" : (p === items.length - 1 ? `REAR [${p}]` : `[${p}]`);
-    return `<tr><td class="mono" style="color:var(--accent); font-weight:600;">${label}</td><td class="mono">#${x.nomor_antrean}</td><td class="mono">${e(x.mustahik_id)}</td><td>${e(m ? m.nama : "-")}</td><td class="mono">${e(x.waktu_masuk)}</td></tr>`;
-  }).join("") : '<tr><td colspan="5" style="text-align:center; color:var(--text-soft);">Queue kosong.</td></tr>';
-
-  // kode python (dari fetch file repo, fallback pesan)
-  try {
-    const res = await fetch("struktur_data.py.txt");
-    const kode = await res.text();
-    document.getElementById("kode-python").textContent = kode;
-  } catch (err) {
-    document.getElementById("kode-python").textContent =
-      "Kode sumber lengkap tersedia di repository GitHub (struktur_data.py).";
-  }
 }
 
 function renderPengaturan() {
@@ -678,7 +617,6 @@ function renderHalaman() {
     case "mustahik": renderMustahik(); break;
     case "antrean": renderAntrean(); break;
     case "laporan": renderLaporan(); break;
-    case "struktur": renderStruktur(); break;
     case "pengaturan": renderPengaturan(); break;
   }
   bindForms();

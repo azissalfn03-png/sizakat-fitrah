@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antrean Penyaluran FIFO — SiZakat Fitrah</title>
-  <meta name="description" content="Sistem Pendataan dan Penyaluran Zakat Fitrah Berbasis Struktur Data (Python + HTML/CSS)." />
+  <title>Antrean Penyaluran — SiZakat Fitrah</title>
+  <meta name="description" content="Aplikasi pendataan dan penyaluran zakat fitrah untuk panitia masjid." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -28,16 +28,15 @@
 <a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
 <a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
 <a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
-<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean FIFO</span><span class="num nav-count" data-count="antrean"></span></a>
+<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean Penyaluran</span><span class="num nav-count" data-count="antrean"></span></a>
 <a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
-<a href="./struktur.html" class="nav-link" data-page="struktur"><span>Struktur Data &amp; Kode</span></a>
 <a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
 
         </nav>
       </div>
       <div class="sidebar-footer">
-        <strong>HTML + CSS &amp; Python</strong>
-        list (Array) · @dataclass (Struct) · Queue FIFO
+        <strong>Panitia Zakat Fitrah</strong>
+        Pendataan · Penyaluran · Laporan
       </div>
     </aside>
 
@@ -46,7 +45,7 @@
         <div class="breadcrumb">
           <span>SiZakat</span>
           <span>/</span>
-          <strong>Antrean Penyaluran FIFO</strong>
+          <strong>Antrean Penyaluran</strong>
         </div>
         <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
       </header>
@@ -55,19 +54,19 @@
         <div class="flash" id="flash" style="display:none;"></div>
         <div class="page-head">
   <div>
-    <h1>Pengelolaan Antrean Penyaluran (Queue FIFO)</h1>
-    <p>Prinsip First In, First Out · Sisa stok: <span class="mono" id="q-sisa-beras">25 kg</span> &amp; <span class="mono" id="q-sisa-uang">Rp 315.000</span></p>
+    <h1>Antrean Penyaluran Zakat</h1>
+    <p>Warga lebih dulu masuk, lebih dulu dilayani · Sisa stok: <span class="mono" id="q-sisa-beras">25 kg</span> &amp; <span class="mono" id="q-sisa-uang">Rp 315.000</span></p>
   </div>
 </div>
 
 <section class="card">
   <div class="card-header">
     <div>
-      <h2>Visualisasi Jalur Antrean (FRONT &rarr; REAR)</h2>
-      <div class="card-sub">size = <span id="q-size">3</span> · front = <span id="q-front">0</span> · rear = <span id="q-rear">2</span></div>
+      <h2>Jalur Antrean Penyaluran</h2>
+      <div class="card-sub">Jumlah antrean: <span id="q-size">3</span></div>
     </div>
     <form data-aksi="antrean-peek">
-      <button type="submit" class="btn btn-sm">Peek Front</button>
+      <button type="submit" class="btn btn-sm">Lihat Antrean Depan</button>
     </form>
   </div>
   <div id="blok-jalur"></div>
@@ -77,8 +76,8 @@
   <div class="card col-6">
     <div class="card-header">
       <div>
-        <h2>Proses Penyaluran (Dequeue)</h2>
-        <div class="card-sub">Melayani posisi FRONT dan menandai status Sudah Menerima</div>
+        <h2>Layani Warga Paling Depan</h2>
+        <div class="card-sub">Melayani warga paling depan dan menandai status Sudah Menerima</div>
       </div>
     </div>
     <div id="panel-dequeue"></div>
@@ -87,7 +86,7 @@
   <div class="card col-6">
     <div class="card-header">
       <div>
-        <h2>Tambah Antrean (Enqueue)</h2>
+        <h2>Tambah ke Antrean</h2>
         <div class="card-sub">Hanya mustahik terverifikasi yang belum menerima zakat</div>
       </div>
     </div>
@@ -97,7 +96,7 @@
 
 <section class="card">
   <div class="card-header">
-    <h2>Riwayat Operasi Queue</h2>
+    <h2>Riwayat Antrean</h2>
   </div>
   <div class="kv-list"><div id="baris-log"></div></div>
 </section>

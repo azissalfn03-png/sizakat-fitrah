@@ -1,21 +1,20 @@
 <div class="page-head">
   <div>
-    <h1>Inspektor Struktur Data &amp; Kode Python</h1>
-    <p>Memeriksa isi memori langsung dari modul Python <span class="mono">struktur_data.py</span></p>
+    <h1>Inspektor Data &amp; Kode Program</h1>
+    <p>Memeriksa data muzakki, mustahik, dan antrean yang sedang tersimpan</p>
   </div>
-  <a href="/unduh/struktur_data.py" class="btn btn-primary">Unduh struktur_data.py</a>
 </div>
 
 <section class="two-col">
   <div class="card col-7">
     <div class="card-header">
       <div>
-        <h2>A. Array (Python list)</h2>
-        <div class="card-sub">Klik salah satu indeks untuk melihat field @dataclass di samping</div>
+        <h2>A. Daftar Data (List)</h2>
+        <div class="card-sub">Klik salah satu indeks untuk melihat rincian data di samping</div>
       </div>
       <div class="actions-inline">
-        <a href="/struktur?tipe=muzakki&amp;idx=0" class="btn btn-sm {{CLS_MUZAKKI}}">daftar_muzakki[{{LEN_MUZAKKI}}]</a>
-        <a href="/struktur?tipe=mustahik&amp;idx=0" class="btn btn-sm {{CLS_MUSTAHIK}}">daftar_mustahik[{{LEN_MUSTAHIK}}]</a>
+        <a href="/struktur?tipe=muzakki&amp;idx=0" class="btn btn-sm {{CLS_MUZAKKI}}">Data Muzakki ({{LEN_MUZAKKI}})</a>
+        <a href="/struktur?tipe=mustahik&amp;idx=0" class="btn btn-sm {{CLS_MUSTAHIK}}">Data Mustahik ({{LEN_MUSTAHIK}})</a>
       </div>
     </div>
     <div class="slot-grid">{{SLOT_HTML}}</div>
@@ -24,8 +23,8 @@
   <div class="card col-5">
     <div class="card-header">
       <div>
-        <h2>B. Record / Struct (@dataclass)</h2>
-        <div class="card-sub mono">daftar_{{TIPE}}[{{IDX}}]</div>
+        <h2>B. Rincian Satu Data</h2>
+        <div class="card-sub mono">{{TIPE}}[{{IDX}}]</div>
       </div>
     </div>
     <div class="kv-list">{{FIELD_HTML}}</div>
@@ -35,8 +34,8 @@
 <section class="card">
   <div class="card-header">
     <div>
-      <h2>C. Queue FIFO (Class QueueAntrean)</h2>
-      <div class="card-sub mono">front = {{FRONT_IDX}} · rear = {{REAR_IDX}} · size = {{QUEUE_SIZE}} · is_empty() = {{IS_EMPTY}}</div>
+      <h2>C. Isi Antrean Penyaluran</h2>
+      <div class="card-sub mono">Jumlah antrean = {{QUEUE_SIZE}}</div>
     </div>
   </div>
   <div class="table-wrap">
@@ -49,12 +48,3 @@
   </div>
 </section>
 
-<section class="card">
-  <div class="card-header">
-    <div>
-      <h2>Kode Sumber Python: struktur_data.py</h2>
-      <div class="card-sub">Struktur kode ringkas dan terstruktur agar mudah dijelaskan saat presentasi</div>
-    </div>
-  </div>
-  <pre class="code-box"><code>{{KODE_PYTHON}}</code></pre>
-</section>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pendataan Muzakki — SiZakat Fitrah</title>
-  <meta name="description" content="Sistem Pendataan dan Penyaluran Zakat Fitrah Berbasis Struktur Data (Python + HTML/CSS)." />
+  <meta name="description" content="Aplikasi pendataan dan penyaluran zakat fitrah untuk panitia masjid." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -28,16 +28,15 @@
 <a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
 <a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
 <a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
-<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean FIFO</span><span class="num nav-count" data-count="antrean"></span></a>
+<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean Penyaluran</span><span class="num nav-count" data-count="antrean"></span></a>
 <a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
-<a href="./struktur.html" class="nav-link" data-page="struktur"><span>Struktur Data &amp; Kode</span></a>
 <a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
 
         </nav>
       </div>
       <div class="sidebar-footer">
-        <strong>HTML + CSS &amp; Python</strong>
-        list (Array) · @dataclass (Struct) · Queue FIFO
+        <strong>Panitia Zakat Fitrah</strong>
+        Pendataan · Penyaluran · Laporan
       </div>
     </aside>
 
@@ -56,7 +55,7 @@
         <div class="page-head">
   <div>
     <h1>Data Pembayar Zakat (Muzakki)</h1>
-    <p>Disimpan dalam Python <span class="mono">daftar_muzakki: list[Muzakki]</span> · Total <span id="mzk-total-record">6</span> record</p>
+    <p><span id="mzk-total-kata">6 muzakki</span></p>
   </div>
 </div>
 
@@ -64,7 +63,7 @@
   <div class="card-header">
     <div>
       <h2>Tambah Data Muzakki Baru</h2>
-      <div class="card-sub">Jika nominal dikosongkan/0, backend Python otomatis menghitung: jiwa &times; <span class="mono" id="mzk-std-beras">2.5 kg</span> atau <span class="mono" id="mzk-std-uang">Rp 45.000</span></div>
+      <div class="card-sub">Jika nominal dikosongkan/0, sistem otomatis menghitung: jiwa &times; <span class="mono" id="mzk-std-beras">2.5 kg</span> atau <span class="mono" id="mzk-std-uang">Rp 45.000</span></div>
     </div>
   </div>
   <form data-aksi="muzakki-tambah" class="form-grid">
@@ -96,7 +95,7 @@
       <input id="mzk-catatan" name="catatan" type="text" placeholder="Contoh: Pembayaran sekeluarga" />
     </div>
     <div class="form-full">
-      <button type="submit" class="btn btn-primary">Simpan ke list[Muzakki]</button>
+      <button type="submit" class="btn btn-primary">Simpan Data Muzakki</button>
     </div>
   </form>
 </section>
@@ -110,7 +109,7 @@
       <option value="uang" >Uang</option>
     </select>
     <button type="submit" class="btn">Cari / Filter</button>
-    <a href="/muzakki" class="btn">Reset</a>
+    <a href="./muzakki.html" class="btn">Reset</a>
   </form>
 </div>
 

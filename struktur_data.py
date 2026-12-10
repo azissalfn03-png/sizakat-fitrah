@@ -2,16 +2,10 @@
 ==============================================================================
 MODUL STRUKTUR DATA - SISTEM PENDATAAN & PENYALURAN ZAKAT FITRAH
 ==============================================================================
-Tugas Besar Struktur Data:
-1. Adesta Eka Saputra       (25533955)
-2. Ariyoga Dwi Ahmad        (25533972)
-3. Alfan Azis Herdiansyah   (25533977)
-4. Akhmad Hanifudin Arsyad  (25534003)
-
-Struktur Data yang Digunakan:
-A. Record / Struct -> @dataclass (Muzakki, Mustahik, ItemAntrean)
-B. Array           -> Python list (daftar_muzakki, daftar_mustahik)
-C. Queue (FIFO)    -> Class QueueAntrean (enqueue di REAR, dequeue di FRONT)
+Komponen:
+A. Data Muzakki, Mustahik, dan Item Antrean (dataclass)
+B. Daftar Data     -> list (daftar_muzakki, daftar_mustahik)
+C. Antrean         -> Class QueueAntrean (masuk di belakang, dilayani dari depan)
 ==============================================================================
 """
 
@@ -41,15 +35,15 @@ DAFTAR_ASNAF = [
 ]
 
 ANGGOTA_KELOMPOK = [
-    ("Adesta Eka Saputra", "25533955"),
-    ("Ariyoga Dwi Ahmad", "25533972"),
-    ("Alfan Azis Herdiansyah", "25533977"),
-    ("Akhmad Hanifudin Arsyad", "25534003"),
+    "Adesta Eka Saputra",
+    "Ariyoga Dwi Ahmad",
+    "Alfan Azis Herdiansyah",
+    "Akhmad Hanifudin Arsyad",
 ]
 
 
 # ==============================================================================
-# 1. RECORD / STRUCT (Wajib) - Menggabungkan data satu orang dalam satu struktur
+# 1. DATA - Menggabungkan data satu orang dalam satu objek
 # ==============================================================================
 @dataclass
 class Muzakki:
@@ -89,16 +83,16 @@ class ItemAntrean:
 
 @dataclass
 class CatatanQueue:
-    operasi: str           # "ENQUEUE", "DEQUEUE", "PEEK", "BATAL"
+    operasi: str           # "TAMBAH", "SALUR", "LIHAT", "BATAL"
     keterangan: str
     waktu: str
 
 
 # ==============================================================================
-# 2. QUEUE (FIFO) - Prinsip First In, First Out untuk Antrean Penyaluran
+# 2. ANTREAN - Prinsip First In, First Out untuk Penyaluran
 # ==============================================================================
 class QueueAntrean:
-    """Antrean penyaluran zakat dengan prinsip First In, First Out (FIFO)."""
+    """Antrean penyaluran zakat: yang masuk lebih dulu dilayani lebih dulu."""
 
     def __init__(self) -> None:
         self.items: list[ItemAntrean] = []
@@ -120,17 +114,17 @@ class QueueAntrean:
         return len(self.items) - 1
 
     def enqueue(self, item: ItemAntrean) -> None:
-        """Menambahkan warga ke posisi paling belakang (REAR)."""
+        """Menambahkan warga ke posisi paling belakang."""
         self.items.append(item)
 
     def dequeue(self) -> Optional[ItemAntrean]:
-        """Mengambil dan mengeluarkan warga paling depan (FRONT)."""
+        """Mengambil dan mengeluarkan warga paling depan."""
         if self.is_empty():
             return None
         return self.items.pop(0)
 
     def peek(self) -> Optional[ItemAntrean]:
-        """Melihat warga paling depan (FRONT) tanpa mengeluarkannya."""
+        """Melihat warga paling depan tanpa mengeluarkannya."""
         if self.is_empty():
             return None
         return self.items[0]
@@ -151,7 +145,7 @@ class QueueAntrean:
 
 
 # ==============================================================================
-# 3. PENGELOLA DATA (Menggunakan Array/List + Queue + Penyimpanan JSON)
+# 3. PENGELOLA DATA (Daftar + Antrean + Penyimpanan JSON)
 # ==============================================================================
 class SistemZakat:
     def __init__(self, file_penyimpanan: str = FILE_DATA) -> None:
@@ -160,7 +154,7 @@ class SistemZakat:
         self.standar_beras_kg: float = 2.5
         self.standar_uang_rp: int = 45000
 
-        # ARRAY (Wajib): Menyimpan kumpulan data Muzakki dan Mustahik
+        # DAFTAR DATA: Menyimpan kumpulan data Muzakki dan Mustahik
         self.daftar_muzakki: list[Muzakki] = []
         self.daftar_mustahik: list[Mustahik] = []
 
@@ -255,11 +249,11 @@ class SistemZakat:
         self.nomor_antrean_berikutnya = 6
 
         self.riwayat_queue = [
-            CatatanQueue("ENQUEUE", "Antrean #5 (Ustadz Ridwan) masuk ke posisi REAR", "09:47"),
-            CatatanQueue("ENQUEUE", "Antrean #4 (Ibu Maryam) masuk ke posisi REAR", "09:41"),
-            CatatanQueue("ENQUEUE", "Antrean #3 (Pak Slamet Riyadi) masuk ke posisi REAR", "09:35"),
-            CatatanQueue("DEQUEUE", "Antrean #2 (Ibu Tukinem) dilayani - 2.5 kg beras & Rp 45.000", "09:28"),
-            CatatanQueue("DEQUEUE", "Antrean #1 (Mbah Karto Pawiro) dilayani - 5 kg beras", "09:15"),
+            CatatanQueue("TAMBAH", "Antrean #5 (Ustadz Ridwan) masuk ke antrean", "09:47"),
+            CatatanQueue("TAMBAH", "Antrean #4 (Ibu Maryam) masuk ke antrean", "09:41"),
+            CatatanQueue("TAMBAH", "Antrean #3 (Pak Slamet Riyadi) masuk ke antrean", "09:35"),
+            CatatanQueue("SALUR", "Antrean #2 (Ibu Tukinem) dilayani - 2.5 kg beras & Rp 45.000", "09:28"),
+            CatatanQueue("SALUR", "Antrean #1 (Mbah Karto Pawiro) dilayani - 5 kg beras", "09:15"),
         ]
         self.simpan()
 
@@ -289,7 +283,7 @@ class SistemZakat:
             beras_kg = 0.0
             uang_rp = int(nominal_manual) if nominal_manual and nominal_manual > 0 else anggota * self.standar_uang_rp
 
-        # Cek potensi data ganda sebelum menambah ke Array
+        # Cek potensi data ganda sebelum menambah ke daftar
         peringatan_ganda = ""
         for m in self.daftar_muzakki:
             if m.nama.lower() == nama.lower():
@@ -310,12 +304,12 @@ class SistemZakat:
         )
         self.daftar_muzakki.append(muzakki_baru)
         self.simpan()
-        return True, f"Muzakki {nama} ({kode}) berhasil disimpan ke array.{peringatan_ganda}"
+        return True, f"Muzakki {nama} ({kode}) berhasil disimpan.{peringatan_ganda}"
 
     def hapus_muzakki(self, muzakki_id: str) -> str:
         self.daftar_muzakki = [m for m in self.daftar_muzakki if m.id != muzakki_id]
         self.simpan()
-        return f"Data Muzakki {muzakki_id} telah dihapus dari array."
+        return f"Data Muzakki {muzakki_id} telah dihapus."
 
     def cari_muzakki(self, kata_kunci: str = "", filter_jenis: str = "semua") -> list[tuple[int, Muzakki]]:
         hasil: list[tuple[int, Muzakki]] = []
@@ -346,7 +340,7 @@ class SistemZakat:
         )
         self.daftar_mustahik.append(mustahik_baru)
         self.simpan()
-        return True, f"Mustahik {nama} ({kode}) berhasil disimpan ke array."
+        return True, f"Mustahik {nama} ({kode}) berhasil disimpan."
 
     def ubah_verifikasi_mustahik(self, mustahik_id: str) -> str:
         for m in self.daftar_mustahik:
@@ -436,9 +430,9 @@ class SistemZakat:
         )
         self.antrean.enqueue(item)
         target.status_penyaluran = "Dalam Antrean"
-        self.riwayat_queue.insert(0, CatatanQueue("ENQUEUE", f"Antrean #{nomor} ({target.nama}) masuk ke posisi REAR", jam))
+        self.riwayat_queue.insert(0, CatatanQueue("TAMBAH", f"Antrean #{nomor} ({target.nama}) masuk ke antrean", jam))
         self.simpan()
-        return True, f"{target.nama} berhasil masuk antrean #{nomor} (REAR)."
+        return True, f"{target.nama} berhasil masuk antrean #{nomor}."
 
     def dequeue_dan_salurkan(self, beras_kg: float, uang_rp: int) -> tuple[bool, str]:
         front_item = self.antrean.dequeue()
@@ -463,7 +457,7 @@ class SistemZakat:
         teks_rincian = " & ".join(rincian) if rincian else "0"
 
         nama = target.nama if target else front_item.mustahik_id
-        self.riwayat_queue.insert(0, CatatanQueue("DEQUEUE", f"Antrean #{front_item.nomor_antrean} ({nama}) dilayani - {teks_rincian}", jam))
+        self.riwayat_queue.insert(0, CatatanQueue("SALUR", f"Antrean #{front_item.nomor_antrean} ({nama}) dilayani - {teks_rincian}", jam))
         self.simpan()
         return True, f"Penyaluran untuk {nama} ({teks_rincian}) selesai dicatat."
 
@@ -471,12 +465,12 @@ class SistemZakat:
         front_item = self.antrean.peek()
         jam = self._jam_sekarang()
         if front_item is None:
-            pesan = "PEEK FRONT: Antrean saat ini kosong (is_empty() == True)."
+            pesan = "Antrean saat ini kosong, tidak ada warga yang menunggu."
         else:
             target = self.cari_mustahik_by_id(front_item.mustahik_id)
             nama = target.nama if target else front_item.mustahik_id
-            pesan = f"PEEK FRONT: Antrean #{front_item.nomor_antrean} - {nama} ({target.kategori if target else '-'})"
-        self.riwayat_queue.insert(0, CatatanQueue("PEEK", pesan, jam))
+            pesan = f"Antrean terdepan: #{front_item.nomor_antrean} - {nama} ({target.kategori if target else '-'})"
+        self.riwayat_queue.insert(0, CatatanQueue("LIHAT", pesan, jam))
         self.simpan()
         return pesan
 
