@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pendataan Muzakki — SiZakat Fitrah</title>
+  <meta name="description" content="Sistem Pendataan dan Penyaluran Zakat Fitrah Berbasis Struktur Data (Python + HTML/CSS)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./static/style.css" />
+  <script defer src="./static/app.js"></script>
+</head>
+<body data-page="muzakki">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <strong>SiZakat Fitrah</strong>
+          <span>Masjid Al-Falah Muhammadiyah</span>
+        </div>
+        <nav class="sidebar-nav" aria-label="Menu Utama">
+          
+<a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
+<a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
+<a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
+<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean FIFO</span><span class="num nav-count" data-count="antrean"></span></a>
+<a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
+<a href="./struktur.html" class="nav-link" data-page="struktur"><span>Struktur Data &amp; Kode</span></a>
+<a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
+
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <strong>HTML + CSS &amp; Python</strong>
+        list (Array) · @dataclass (Struct) · Queue FIFO
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span>SiZakat</span>
+          <span>/</span>
+          <strong>Pendataan Muzakki</strong>
+        </div>
+        <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
+      </header>
+
+      <main class="content">
+        <div class="flash" id="flash" style="display:none;"></div>
+        <div class="page-head">
+  <div>
+    <h1>Data Pembayar Zakat (Muzakki)</h1>
+    <p>Disimpan dalam Python <span class="mono">daftar_muzakki: list[Muzakki]</span> · Total <span id="mzk-total-record">6</span> record</p>
+  </div>
+</div>
+
+<section id="tambah" class="card">
+  <div class="card-header">
+    <div>
+      <h2>Tambah Data Muzakki Baru</h2>
+      <div class="card-sub">Jika nominal dikosongkan/0, backend Python otomatis menghitung: jiwa &times; <span class="mono" id="mzk-std-beras">2.5 kg</span> atau <span class="mono" id="mzk-std-uang">Rp 45.000</span></div>
+    </div>
+  </div>
+  <form data-aksi="muzakki-tambah" class="form-grid">
+    <div class="field">
+      <label for="mzk-nama">Nama Lengkap Kepala Keluarga / Muzakki</label>
+      <input id="mzk-nama" name="nama" type="text" required placeholder="Contoh: H. Ahmad Sudirman" />
+    </div>
+    <div class="field">
+      <label for="mzk-alamat">Alamat / RT-RW</label>
+      <input id="mzk-alamat" name="alamat" type="text" required placeholder="Contoh: Jl. Melati No. 12, RT 02/RW 04" />
+    </div>
+    <div class="field">
+      <label for="mzk-jiwa">Jumlah Anggota Keluarga (Jiwa)</label>
+      <input id="mzk-jiwa" name="jumlah_anggota" type="number" min="1" max="50" value="1" required />
+    </div>
+    <div class="field">
+      <label for="mzk-jenis">Jenis Zakat</label>
+      <select id="mzk-jenis" name="jenis_zakat">
+        <option value="beras">Beras (2.5 kg / jiwa)</option>
+        <option value="uang">Uang (Rp 45.000 / jiwa)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="mzk-nominal">Nominal Khusus (Opsional, isi 0 untuk hitung otomatis)</label>
+      <input id="mzk-nominal" name="nominal_manual" type="number" step="0.5" min="0" value="0" />
+    </div>
+    <div class="field">
+      <label for="mzk-catatan">Catatan Tambahan (Opsional)</label>
+      <input id="mzk-catatan" name="catatan" type="text" placeholder="Contoh: Pembayaran sekeluarga" />
+    </div>
+    <div class="form-full">
+      <button type="submit" class="btn btn-primary">Simpan ke list[Muzakki]</button>
+    </div>
+  </form>
+</section>
+
+<div class="toolbar">
+  <form method="GET" action="muzakki.html" class="toolbar-form" data-reload="no">
+    <input type="search" name="cari" value="" placeholder="Cari nama, alamat, atau kode Muzakki..." />
+    <select name="jenis">
+      <option value="semua" selected>Semua Jenis</option>
+      <option value="beras" >Beras</option>
+      <option value="uang" >Uang</option>
+    </select>
+    <button type="submit" class="btn">Cari / Filter</button>
+    <a href="/muzakki" class="btn">Reset</a>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table id="tabel-muzakki">
+    <thead>
+      <tr>
+        <th>Indeks</th>
+        <th>Kode</th>
+        <th>Nama &amp; Alamat</th>
+        <th class="text-right">Jiwa</th>
+        <th>Jenis</th>
+        <th class="text-right">Besaran Zakat</th>
+        <th>Tanggal</th>
+        <th class="text-right">Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="tabel-muzakki-body"></tbody>
+    <tfoot>
+      <tr style="background:var(--bg); font-weight:600;">
+        <td colspan="3">Total Ditampilkan (<span id="foot-jumlah">6</span> Muzakki)</td>
+        <td class="text-right num" id="foot-jiwa">21 jiwa</td>
+        <td>—</td>
+        <td class="text-right num" id="foot-total">32.5 kg · Rp 360.000</td>
+        <td colspan="2"></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>

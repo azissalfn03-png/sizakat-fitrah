@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Struktur Data & Kode Python — SiZakat Fitrah</title>
+  <meta name="description" content="Sistem Pendataan dan Penyaluran Zakat Fitrah Berbasis Struktur Data (Python + HTML/CSS)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./static/style.css" />
+  <script defer src="./static/app.js"></script>
+</head>
+<body data-page="struktur">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <strong>SiZakat Fitrah</strong>
+          <span>Masjid Al-Falah Muhammadiyah</span>
+        </div>
+        <nav class="sidebar-nav" aria-label="Menu Utama">
+          
+<a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
+<a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
+<a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
+<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean FIFO</span><span class="num nav-count" data-count="antrean"></span></a>
+<a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
+<a href="./struktur.html" class="nav-link" data-page="struktur"><span>Struktur Data &amp; Kode</span></a>
+<a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
+
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <strong>HTML + CSS &amp; Python</strong>
+        list (Array) · @dataclass (Struct) · Queue FIFO
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span>SiZakat</span>
+          <span>/</span>
+          <strong>Struktur Data & Kode Python</strong>
+        </div>
+        <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
+      </header>
+
+      <main class="content">
+        <div class="flash" id="flash" style="display:none;"></div>
+        <div class="page-head">
+  <div>
+    <h1>Inspektor Struktur Data &amp; Kode Python</h1>
+    <p>Memeriksa isi memori langsung dari modul Python <span class="mono">struktur_data.py</span></p>
+  </div>
+  <a href="https://github.com/azissalfn03-png/sizakat-fitrah/blob/master/struktur_data.py" class="btn btn-primary" target="_blank" rel="noopener">Lihat struktur_data.py</a>
+</div>
+
+<section class="two-col">
+  <div class="card col-7">
+    <div class="card-header">
+      <div>
+        <h2>A. Array (Python list)</h2>
+        <div class="card-sub">Klik salah satu indeks untuk melihat field @dataclass di samping</div>
+      </div>
+      <div class="actions-inline">
+        <a href="?tipe=muzakki&amp;idx=0" class="btn btn-sm btn-soft" id="btn-muzakki">daftar_muzakki[<span id="len-muzakki">6</span>]</a>
+        <a href="?tipe=mustahik&amp;idx=0" class="btn btn-sm " id="btn-mustahik">daftar_mustahik[<span id="len-mustahik">7</span>]</a>
+      </div>
+    </div>
+    <div class="slot-grid" id="slot-grid"></div>
+  </div>
+
+  <div class="card col-5">
+    <div class="card-header">
+      <div>
+        <h2>B. Record / Struct (@dataclass)</h2>
+        <div class="card-sub mono" id="struct-tipe">daftar_muzakki[0]</div>
+      </div>
+    </div>
+    <div class="kv-list" id="field-list"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>C. Queue FIFO (Class QueueAntrean)</h2>
+      <div class="card-sub mono">front = <span id="q2-front">0</span> · rear = <span id="q2-rear">2</span> · size = <span id="q2-size">3</span> · is_empty() = <span id="q2-empty">False</span></div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Posisi</th><th>Nomor</th><th>ID Mustahik</th><th>Nama</th><th>Waktu Masuk</th></tr>
+      </thead>
+      <tbody id="baris-queue"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Kode Sumber Python: struktur_data.py</h2>
+      <div class="card-sub">Struktur kode ringkas dan terstruktur agar mudah dijelaskan saat presentasi</div>
+    </div>
+  </div>
+  <pre class="code-box"><code><span id="kode-python">Memuat kode…</span></code></pre>
+</section>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>

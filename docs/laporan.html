@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Zakat — SiZakat Fitrah</title>
+  <meta name="description" content="Sistem Pendataan dan Penyaluran Zakat Fitrah Berbasis Struktur Data (Python + HTML/CSS)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./static/style.css" />
+  <script defer src="./static/app.js"></script>
+</head>
+<body data-page="laporan">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <strong>SiZakat Fitrah</strong>
+          <span>Masjid Al-Falah Muhammadiyah</span>
+        </div>
+        <nav class="sidebar-nav" aria-label="Menu Utama">
+          
+<a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
+<a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
+<a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
+<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean FIFO</span><span class="num nav-count" data-count="antrean"></span></a>
+<a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
+<a href="./struktur.html" class="nav-link" data-page="struktur"><span>Struktur Data &amp; Kode</span></a>
+<a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
+
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <strong>HTML + CSS &amp; Python</strong>
+        list (Array) · @dataclass (Struct) · Queue FIFO
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span>SiZakat</span>
+          <span>/</span>
+          <strong>Laporan Zakat</strong>
+        </div>
+        <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
+      </header>
+
+      <main class="content">
+        <div class="flash" id="flash" style="display:none;"></div>
+        <div class="page-head no-print">
+  <div>
+    <h1>Laporan Rekapitulasi Zakat Fitrah</h1>
+    <p>Rekapitulasi lengkap penerimaan dan penyaluran zakat · Gunakan Ctrl+P pada browser untuk mencetak laporan</p>
+  </div>
+  <div class="actions-inline">
+    <button type="button" class="btn btn-primary" id="btn-unduh-csv">Unduh CSV (JavaScript)</button>
+  </div>
+</div>
+
+<div class="card" style="display:flex; flex-direction:column; gap:24px;">
+  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; border-bottom:1px solid var(--border); padding-bottom:16px;">
+    <div>
+      <div style="font-size:12px; color:var(--accent); font-weight:600;">Laporan Resmi Zakat Fitrah</div>
+      <h2 style="font-size:22px; margin-top:4px;" id="lp-masjid">Masjid Al-Falah Muhammadiyah</h2>
+      <div class="subtext">Tanggal Laporan: <span id="lp-tanggal">2026-12-10</span> · Backend Struktur Data (JS/Python)</div>
+    </div>
+    <div style="font-size:12px; color:var(--text-soft); text-align:right;">
+      <strong style="color:var(--text); display:block;">Panitia / Kelompok:</strong>
+      <span id="lp-panitia">Adesta Eka Saputra, Ariyoga Dwi Ahmad, Alfan Azis Herdiansyah, Akhmad Hanifudin Arsyad</span>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+      <div class="kpi-label">Total Muzakki</div>
+      <div class="num" style="font-size:16px; font-weight:600; margin-top:4px;" id="lp-total-muzakki">6 KK (21 jiwa)</div>
+    </div>
+    <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+      <div class="kpi-label">Beras (Masuk / Keluar / Sisa)</div>
+      <div class="num" style="font-size:14px; font-weight:600; margin-top:4px;" id="lp-beras">32.5 kg / 7.5 kg / 25 kg</div>
+    </div>
+    <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+      <div class="kpi-label">Uang (Masuk / Keluar / Sisa)</div>
+      <div class="num" style="font-size:13px; font-weight:600; margin-top:4px;" id="lp-uang">Rp 360.000 / Rp 45.000</div>
+      <div class="subtext num">Sisa: <span id="lp-uang-sisa">Rp 315.000</span></div>
+    </div>
+    <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+      <div class="kpi-label">Penyaluran Mustahik</div>
+      <div class="num" style="font-size:16px; font-weight:600; margin-top:4px; color:var(--accent);" id="lp-selesai">2 / 7 selesai</div>
+    </div>
+  </div>
+
+  <div>
+    <h3 style="font-size:15px; margin-bottom:10px;">1. Daftar Pembayar Zakat (Muzakki)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Kode</th><th>Nama</th><th>Alamat</th><th class="text-right">Jiwa</th><th>Jenis</th><th class="text-right">Nominal</th><th>Tanggal</th></tr>
+        </thead>
+        <tbody id="lp-baris-muzakki"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <h3 style="font-size:15px; margin-bottom:10px;">2. Daftar Penerima &amp; Penyaluran Zakat (Mustahik)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Verifikasi</th><th>Status</th><th class="text-right">Beras</th><th class="text-right">Uang</th><th>Waktu</th></tr>
+        </thead>
+        <tbody id="lp-baris-mustahik"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ringkasan Zakat — SiZakat Fitrah</title>
+  <meta name="description" content="Sistem Pendataan dan Penyaluran Zakat Fitrah Berbasis Struktur Data (Python + HTML/CSS)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./static/style.css" />
+  <script defer src="./static/app.js"></script>
+</head>
+<body data-page="ringkasan">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <strong>SiZakat Fitrah</strong>
+          <span>Masjid Al-Falah Muhammadiyah</span>
+        </div>
+        <nav class="sidebar-nav" aria-label="Menu Utama">
+          
+<a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
+<a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
+<a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
+<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean FIFO</span><span class="num nav-count" data-count="antrean"></span></a>
+<a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
+<a href="./struktur.html" class="nav-link" data-page="struktur"><span>Struktur Data &amp; Kode</span></a>
+<a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
+
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <strong>HTML + CSS &amp; Python</strong>
+        list (Array) · @dataclass (Struct) · Queue FIFO
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span>SiZakat</span>
+          <span>/</span>
+          <strong>Ringkasan Zakat</strong>
+        </div>
+        <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
+      </header>
+
+      <main class="content">
+        <div class="flash" id="flash" style="display:none;"></div>
+        <div class="page-head">
+  <div>
+    <h1>Sistem Pendataan dan Penyaluran Zakat Fitrah Berbasis Struktur Data</h1>
+    <p>Masjid Al-Falah Muhammadiyah · Standar Zakat: <span class="mono">2.5 kg</span> atau <span class="mono">Rp 45.000</span> per jiwa</p>
+  </div>
+  <div class="actions-inline">
+    <a href="/pengaturan" class="btn">Atur Standar Zakat</a>
+    <form data-aksi="reset" style="display:inline;">
+      <button type="submit" class="btn">Reset Data Contoh</button>
+    </form>
+  </div>
+</div>
+
+<section class="kpi-grid">
+  <div class="card">
+    <div class="kpi-label">Total Pembayar (Muzakki)</div>
+    <div class="kpi-value" id="kpi-muzakki">6 KK</div>
+    <div class="kpi-sub" id="kpi-jiwa">21 jiwa tercatat di list</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Zakat Beras Terkumpul</div>
+    <div class="kpi-value" id="kpi-beras">32.5 kg</div>
+    <div class="kpi-sub" id="kpi-beras-sub">Disalurkan 7.5 kg · Sisa 25 kg</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Zakat Uang Terkumpul</div>
+    <div class="kpi-value" id="kpi-uang">Rp 360.000</div>
+    <div class="kpi-sub" id="kpi-uang-sub">Disalurkan Rp 45.000 · Sisa Rp 315.000</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Realisasi Mustahik</div>
+    <div class="kpi-value" style="color:var(--accent);" id="kpi-realisasi">2 / 7</div>
+    <div class="kpi-sub" id="kpi-realisasi-sub">6 terverifikasi · 3 dalam antrean</div>
+  </div>
+</section>
+
+<section class="two-col">
+  <div class="card col-7">
+    <div class="card-header">
+      <div>
+        <h2>Antrean Penyaluran Berikutnya (FIFO)</h2>
+        <div class="card-sub">Prinsip First In, First Out: warga posisi FRONT dilayani terlebih dahulu</div>
+      </div>
+      <a href="/antrean" class="btn btn-soft btn-sm">Kelola Antrean</a>
+    </div>
+    <div id="blok-antrean"></div>
+  </div>
+
+  <div class="card col-5">
+    <div class="card-header">
+      <div>
+        <h2>Sebaran Kategori Mustahik</h2>
+        <div class="card-sub">Status penyaluran per golongan penerima (Asnaf)</div>
+      </div>
+      <a href="/mustahik" class="btn btn-sm">Lihat Semua</a>
+    </div>
+    <div id="baris-asnaf"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="two-col">
+    <div class="col-7">
+      <h2 style="font-size:16px; margin-bottom:8px;">Latar Belakang &amp; Nilai Al-Islam dan Kemuhammadiyahan (AIK)</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+        Pengelolaan zakat fitrah di bulan Ramadan oleh panitia masjid sering kali masih dilakukan secara manual menggunakan buku tulis sehingga rawan kesalahan pencatatan, data ganda, dan kesulitan menghitung rekapitulasi.
+      </p>
+      <p style="font-size:13px; color:var(--text-muted);">
+        Aplikasi ini memisahkan tampilan HTML + CSS murni di sisi frontend dan struktur data Python (list, @dataclass, dan Queue FIFO) di sisi backend, selaras dengan nilai AIK tentang kepedulian, keikhlasan, keadilan, dan tolong-menolong.
+      </p>
+    </div>
+    <div class="col-5">
+      <h3 style="font-size:14px; padding-bottom:8px; border-bottom:1px solid var(--surface-muted);">Daftar Anggota Kelompok</h3>
+      <div class="kv-list"><div id="baris-anggota"></div></div>
+    </div>
+  </div>
+</section>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>

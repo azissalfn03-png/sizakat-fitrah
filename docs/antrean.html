@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antrean Penyaluran FIFO — SiZakat Fitrah</title>
+  <meta name="description" content="Sistem Pendataan dan Penyaluran Zakat Fitrah Berbasis Struktur Data (Python + HTML/CSS)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./static/style.css" />
+  <script defer src="./static/app.js"></script>
+</head>
+<body data-page="antrean">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <strong>SiZakat Fitrah</strong>
+          <span>Masjid Al-Falah Muhammadiyah</span>
+        </div>
+        <nav class="sidebar-nav" aria-label="Menu Utama">
+          
+<a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
+<a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
+<a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
+<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean FIFO</span><span class="num nav-count" data-count="antrean"></span></a>
+<a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
+<a href="./struktur.html" class="nav-link" data-page="struktur"><span>Struktur Data &amp; Kode</span></a>
+<a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
+
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <strong>HTML + CSS &amp; Python</strong>
+        list (Array) · @dataclass (Struct) · Queue FIFO
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span>SiZakat</span>
+          <span>/</span>
+          <strong>Antrean Penyaluran FIFO</strong>
+        </div>
+        <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
+      </header>
+
+      <main class="content">
+        <div class="flash" id="flash" style="display:none;"></div>
+        <div class="page-head">
+  <div>
+    <h1>Pengelolaan Antrean Penyaluran (Queue FIFO)</h1>
+    <p>Prinsip First In, First Out · Sisa stok: <span class="mono" id="q-sisa-beras">25 kg</span> &amp; <span class="mono" id="q-sisa-uang">Rp 315.000</span></p>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Visualisasi Jalur Antrean (FRONT &rarr; REAR)</h2>
+      <div class="card-sub">size = <span id="q-size">3</span> · front = <span id="q-front">0</span> · rear = <span id="q-rear">2</span></div>
+    </div>
+    <form data-aksi="antrean-peek">
+      <button type="submit" class="btn btn-sm">Peek Front</button>
+    </form>
+  </div>
+  <div id="blok-jalur"></div>
+</section>
+
+<section class="two-col">
+  <div class="card col-6">
+    <div class="card-header">
+      <div>
+        <h2>Proses Penyaluran (Dequeue)</h2>
+        <div class="card-sub">Melayani posisi FRONT dan menandai status Sudah Menerima</div>
+      </div>
+    </div>
+    <div id="panel-dequeue"></div>
+  </div>
+
+  <div class="card col-6">
+    <div class="card-header">
+      <div>
+        <h2>Tambah Antrean (Enqueue)</h2>
+        <div class="card-sub">Hanya mustahik terverifikasi yang belum menerima zakat</div>
+      </div>
+    </div>
+    <div id="panel-enqueue"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Riwayat Operasi Queue</h2>
+  </div>
+  <div class="kv-list"><div id="baris-log"></div></div>
+</section>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>
