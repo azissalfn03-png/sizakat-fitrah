@@ -440,13 +440,11 @@ function renderMuzakki() {
     '<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--text-soft);">Tidak ada data muzakki yang sesuai pencarian.</td></tr>';
   const set2 = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   set2("mzk-total-kata", `${sistem.daftar_muzakki.length} muzakki`);
-  const mzkLabel = document.getElementById("mzk-total-kata");
-  if (mzkLabel) mzkLabel.textContent = `${sistem.daftar_muzakki.length} muzakki tercatat`;
   set2("mzk-std-beras", kg(sistem.standar_beras_kg));
   set2("mzk-std-uang", rp(sistem.standar_uang_rp));
-  document.getElementById("foot-jumlah").textContent = hasil.length;
-  document.getElementById("foot-jiwa").textContent = `${totJiwa} jiwa`;
-  document.getElementById("foot-total").textContent = `${kg(totBeras)} · ${rp(totUang)}`;
+  set2("foot-jumlah", hasil.length);
+  set2("foot-jiwa", `${totJiwa} jiwa`);
+  set2("foot-total", `${kg(totBeras)} · ${rp(totUang)}`);
   document.querySelector('option[value="semua"]').selected = jenis === "semua";
   document.querySelector('option[value="beras"]').selected = jenis === "beras";
   document.querySelector('option[value="uang"]').selected = jenis === "uang";

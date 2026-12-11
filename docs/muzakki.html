@@ -17,7 +17,10 @@
 </head>
 <body data-page="muzakki">
   <div class="app-shell">
-    <aside class="sidebar">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle-box" aria-hidden="true" />
+    <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
+
+    <aside class="sidebar" id="sidebar">
       <div>
         <div class="sidebar-brand">
           <strong>SiZakat Fitrah</strong>
@@ -42,10 +45,15 @@
 
     <div class="main-area">
       <header class="topbar">
-        <div class="breadcrumb">
-          <span>SiZakat</span>
-          <span>/</span>
-          <strong>Pendataan Muzakki</strong>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <label for="nav-toggle" class="nav-burger" aria-label="Buka menu">
+            <span></span><span></span><span></span>
+          </label>
+          <div class="breadcrumb">
+            <span>SiZakat</span>
+            <span>/</span>
+            <strong>Pendataan Muzakki</strong>
+          </div>
         </div>
         <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
       </header>
@@ -63,7 +71,7 @@
   <div class="card-header">
     <div>
       <h2>Tambah Data Muzakki Baru</h2>
-      <div class="card-sub">Jika nominal dikosongkan/0, sistem otomatis menghitung: jiwa &times; <span class="mono" id="mzk-std-beras">2.5 kg</span> atau <span class="mono" id="mzk-std-uang">Rp 45.000</span></div>
+      <div class="card-sub">Jika nominal dikosongkan/0, sistem otomatis menghitung: jiwa &times; 2.5 kg atau Rp 45.000</div>
     </div>
   </div>
   <form data-aksi="muzakki-tambah" class="form-grid">

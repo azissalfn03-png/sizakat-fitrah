@@ -632,15 +632,68 @@ tr:hover td {
   .app-shell {
     flex-direction: column;
   }
+  /* Drawer kiri: sidebar tersembunyi, dibuka lewat tombol hamburger */
   .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    max-width: 82vw;
+    z-index: 60;
+    border-right: 1px solid var(--border);
+    border-bottom: none;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: none;
+    overflow-y: auto;
+  }
+  .nav-toggle-box:checked ~ .sidebar {
+    transform: translateX(0);
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.25);
+  }
+  .nav-toggle-box {
+    display: none;
+  }
+  .nav-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 55;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+  .nav-toggle-box:checked ~ .nav-backdrop {
+    display: block;
+  }
+  .nav-burger {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 38px;
+    height: 38px;
+    padding: 9px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .nav-burger span {
+    display: block;
+    height: 2px;
     width: 100%;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--text);
   }
   .sidebar-nav {
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 10px 12px;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 16px 12px;
+    gap: 4px;
   }
   .sidebar-footer {
     display: none;
@@ -650,6 +703,13 @@ tr:hover td {
   }
   .kpi-grid, .form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Desktop: sembunyikan kontrol drawer */
+@media (min-width: 769px) {
+  .nav-burger, .nav-backdrop {
+    display: none;
   }
 }
 

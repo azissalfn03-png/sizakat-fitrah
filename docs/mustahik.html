@@ -17,7 +17,10 @@
 </head>
 <body data-page="mustahik">
   <div class="app-shell">
-    <aside class="sidebar">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle-box" aria-hidden="true" />
+    <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
+
+    <aside class="sidebar" id="sidebar">
       <div>
         <div class="sidebar-brand">
           <strong>SiZakat Fitrah</strong>
@@ -42,10 +45,15 @@
 
     <div class="main-area">
       <header class="topbar">
-        <div class="breadcrumb">
-          <span>SiZakat</span>
-          <span>/</span>
-          <strong>Pendataan Mustahik</strong>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <label for="nav-toggle" class="nav-burger" aria-label="Buka menu">
+            <span></span><span></span><span></span>
+          </label>
+          <div class="breadcrumb">
+            <span>SiZakat</span>
+            <span>/</span>
+            <strong>Pendataan Mustahik</strong>
+          </div>
         </div>
         <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
       </header>

@@ -17,7 +17,10 @@
 </head>
 <body data-page="laporan">
   <div class="app-shell">
-    <aside class="sidebar">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle-box" aria-hidden="true" />
+    <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
+
+    <aside class="sidebar" id="sidebar">
       <div>
         <div class="sidebar-brand">
           <strong>SiZakat Fitrah</strong>
@@ -42,10 +45,15 @@
 
     <div class="main-area">
       <header class="topbar">
-        <div class="breadcrumb">
-          <span>SiZakat</span>
-          <span>/</span>
-          <strong>Laporan Zakat</strong>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <label for="nav-toggle" class="nav-burger" aria-label="Buka menu">
+            <span></span><span></span><span></span>
+          </label>
+          <div class="breadcrumb">
+            <span>SiZakat</span>
+            <span>/</span>
+            <strong>Laporan Zakat</strong>
+          </div>
         </div>
         <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
       </header>
@@ -67,7 +75,7 @@
     <div>
       <div style="font-size:12px; color:var(--accent); font-weight:600;">Laporan Resmi Zakat Fitrah</div>
       <h2 style="font-size:22px; margin-top:4px;" id="lp-masjid">Masjid Al-Falah Muhammadiyah</h2>
-      <div class="subtext">Tanggal Laporan: <span id="lp-tanggal">2026-12-10</span></div>
+      <div class="subtext">Tanggal Laporan: 2026-12-10</div>
     </div>
   </div>
 
@@ -83,7 +91,7 @@
     <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
       <div class="kpi-label">Uang (Masuk / Keluar / Sisa)</div>
       <div class="num" style="font-size:13px; font-weight:600; margin-top:4px;" id="lp-uang">Rp 360.000 / Rp 45.000</div>
-      <div class="subtext num">Sisa: <span id="lp-uang-sisa">Rp 315.000</span></div>
+      <div class="subtext num">Sisa: Rp 315.000</div>
     </div>
     <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
       <div class="kpi-label">Penyaluran Mustahik</div>
