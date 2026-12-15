@@ -257,6 +257,16 @@ class SistemZakat:
         ]
         self.simpan()
 
+    def bersihkan_data(self) -> str:
+        """Mengosongkan seluruh data: muzakki, mustahik, antrean, dan riwayat."""
+        self.daftar_muzakki = []
+        self.daftar_mustahik = []
+        self.antrean = QueueAntrean()
+        self.nomor_antrean_berikutnya = 1
+        self.riwayat_queue = []
+        self.simpan()
+        return "Seluruh data dikosongkan: muzakki, mustahik, antrean, dan riwayat."
+
     # --- Fitur A: Pendataan Muzakki ---
     def tambah_muzakki(
         self,

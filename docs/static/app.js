@@ -276,6 +276,15 @@ const sistem = {
     this.simpan();
     return `${nama} dikeluarkan dari antrean.`;
   },
+  bersihkan_data() {
+    this.daftar_muzakki = [];
+    this.daftar_mustahik = [];
+    this.antrean = new QueueAntrean();
+    this.nomor_antrean_berikutnya = 1;
+    this.riwayat_queue = [];
+    this.simpan();
+    return "Seluruh data dikosongkan: muzakki, mustahik, antrean, dan riwayat.";
+  },
   atur_standar(nama, beras, uang) {
     if (nama && nama.trim()) this.nama_masjid = nama.trim();
     this.standar_beras_kg = Math.max(0.5, parseFloat(beras) || 2.5);
@@ -334,6 +343,9 @@ function bindForms() {
         case "antrean-batal": hasil = { ok: true, pesan: sistem.batalkan_antrean(get("mustahik_id")) }; break;
         case "pengaturan":
           hasil = { ok: true, pesan: sistem.atur_standar(get("nama_masjid"), get("standar_beras_kg"), get("standar_uang_rp")) }; break;
+        case "bersihkan":
+          if (!confirm("Yakin kosongkan semua data? Tindakan ini tidak bisa dibatalkan.")) ev.preventDefault();
+          else hasil = { ok: true, pesan: sistem.bersihkan_data() }; break;
         case "reset": sistem.reset_data_contoh(); hasil = { ok: true, pesan: "Data dikembalikan ke data contoh awal." }; break;
       }
       renderHalaman();
@@ -576,7 +588,7 @@ function renderAntrean() {
   }
 
   // riwayat
-  document.getElementById("baris-log").innerHTML = sistem.riwayat_queue.slice(0, 10).map(x =>
+  document.getElementById("baris-log").innerHTML = sistem.riwayat_queue.map(x =>
     `<div class="kv-row"><span><strong class="mono" style="margin-right:10px;">${e(x.operasi)}</strong> ${e(x.keterangan)}</span><span class="mono" style="color:var(--text-soft);">${e(x.waktu)}</span></div>`
   ).join("") || '<p class="subtext">Belum ada aktivitas antrean.</p>';
 }

@@ -288,7 +288,7 @@ def bangun_antrean():
 
     log = "".join(
         f'<div class="kv-row"><span><strong class="mono" style="margin-right:10px;">{e(x.operasi)}</strong> {e(x.keterangan)}</span><span class="mono" style="color:var(--text-soft);">{e(x.waktu)}</span></div>'
-        for x in sistem.riwayat_queue[:10])
+        for x in sistem.riwayat_queue)
     return render("antrean.html", {
         "SISA_BERAS": kg(r["sisa_beras"]), "SISA_UANG": rp(r["sisa_uang"]),
         "QUEUE_SIZE": sistem.antrean.size(),
@@ -492,6 +492,10 @@ def p_pengaturan():
 def p_reset():
     sistem.reset_data_contoh()
     return redirect("/?pesan=Data dikembalikan ke data contoh awal.")
+
+@app.route("/bersihkan", methods=["POST"])
+def p_bersihkan():
+    return redirect("/pengaturan?pesan=" + sistem.bersihkan_data())
 
 
 if __name__ == "__main__":
