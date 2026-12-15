@@ -638,45 +638,66 @@ document.addEventListener("DOMContentLoaded", () => {
   tampilkanPesanDariURL();
 });
 
-/* ---------- EKSPOR CSV (client-side) ---------- */
-function eksporCSV() {
+/* ---------- EKSPOR EXCEL .xls (client-side, tanpa library) ---------- */
+const GAYA_XLS = {
+  border: "border:1pt solid #C7D2E0;",
+  th: (warna = "#047857") =>
+    `background:${warna}; color:#FFFFFF; font-weight:bold; font-family:Calibri; font-size:11pt; padding:5px 8px; ${GAYA_XLS.border}`,
+  td: (bg = "", angka = false) =>
+    `background:${bg}; color:#0F172A; font-family:Calibri; font-size:11pt; padding:4px 8px; ${GAYA_XLS.border}` + (angka ? " text-align:right;" : ""),
+};
+function sel(teks, gaya) { return `<td style="${gaya}">${Number.isFinite(teks) ? teks : String(teks ?? "")}</td>`; }
+function barisJudul(teks, colspan) {
+  return `<tr><td colspan="${colspan}" style="background:#047857; color:#FFFFFF; font-weight:bold; font-family:Calibri; font-size:14pt; padding:8px; ${GAYA_XLS.border}">${teks}</td></tr>`;
+}
+function barisBagian(teks, colspan) {
+  return `<tr><td colspan="${colspan}" style="background:#D1FAE5; color:#065F46; font-weight:bold; font-family:Calibri; font-size:12pt; padding:6px; ${GAYA_XLS.border}">${teks}</td></tr>`;
+}
+function eksporExcel() {
   const r = sistem.hitung_ringkasan();
-  const baris = [];
-  const push = (...kolom) => baris.push(kolom.map(v => {
-    const s = String(v ?? "");
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  }).join(","));
-  push(`LAPORAN ZAKAT FITRAH - ${sistem.nama_masjid}`);
-  push("Tanggal Ekspor", sistem._tanggal());
-  push();
-  push("RINGKASAN");
-  push("Total Muzakki (KK)", r.total_muzakki);
-  push("Total Jiwa", r.total_jiwa);
-  push("Beras Terkumpul (kg)", r.beras_masuk);
-  push("Uang Terkumpul (Rp)", r.uang_masuk);
-  push("Beras Disalurkan (kg)", r.beras_keluar);
-  push("Uang Disalurkan (Rp)", r.uang_keluar);
-  push("Sisa Beras (kg)", r.sisa_beras);
-  push("Sisa Uang (Rp)", r.sisa_uang);
-  push();
-  push("DATA MUZAKKI");
-  push("Indeks", "Kode", "Nama", "Alamat", "Jiwa", "Jenis", "Beras (kg)", "Uang (Rp)", "Tanggal");
-  sistem.daftar_muzakki.forEach((m, i) =>
-    push(i, m.id, m.nama, m.alamat, m.jumlah_anggota, m.jenis_zakat, m.jumlah_beras_kg, m.jumlah_uang_rp, m.tanggal_bayar));
-  push();
-  push("DATA MUSTAHIK");
-  push("Indeks", "Kode", "Nama", "Alamat", "Kategori", "Terverifikasi", "Status", "Beras (kg)", "Uang (Rp)", "Waktu");
-  sistem.daftar_mustahik.forEach((m, i) =>
-    push(i, m.id, m.nama, m.alamat, m.kategori, m.terverifikasi ? "Ya" : "Belum", m.status_penyaluran,
-         m.diterima_beras_kg, m.diterima_uang_rp, m.waktu_penyaluran || "-"));
-  const blob = new Blob(["\ufeff" + baris.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const rp0 = (n) => `Rp ${Number(n || 0).toLocaleString("id-ID")}`;
+  const tabel = ["<html xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:x=\"urn:schemas-microsoft-com:office:excel\" xmlns=\"http://www.w3.org/TR/REC-html40\">",
+    "<head><meta charset=\"UTF-8\"></head><body><table>"];
+  tabel.push(barisJudul(`LAPORAN ZAKAT FITRAH - ${sistem.nama_masjid}`, 10));
+  tabel.push(`<tr><td colspan="10" style="font-family:Calibri; font-size:10pt; color:#475569; padding:4px; ${GAYA_XLS.border}">Tanggal Ekspor: ${sistem._tanggal()}</td></tr>`);
+  // Ringkasan
+  tabel.push(barisBagian("RINGKASAN", 10));
+  const ring = [
+    ["Total Muzakki", `${r.total_muzakki} KK (${r.total_jiwa} jiwa)`],
+    ["Beras Terkumpul", `${kg(r.beras_masuk)}`], ["Uang Terkumpul", rp0(r.uang_masuk)],
+    ["Beras Disalurkan", `${kg(r.beras_keluar)}`], ["Uang Disalurkan", rp0(r.uang_keluar)],
+    ["Sisa Beras", `${kg(r.sisa_beras)}`], ["Sisa Uang", rp0(r.sisa_uang)],
+  ];
+  ring.forEach(([k, v]) => tabel.push(`<tr>${sel(k, GAYA_XLS.td("#F1F5F9"))}${sel(v, GAYA_XLS.td("#FFFFFF"))}</tr>`));
+  // Muzakki
+  tabel.push(barisBagian("1. DAFTAR PEMBAYAR ZAKAT (MUZAKKI)", 10));
+  const mhead = ["Indeks","Kode","Nama","Alamat","Jiwa","Jenis","Tanggal"];
+  tabel.push(`<tr>${mhead.map(h => sel(h, GAYA_XLS.th())).join("")}</tr>`);
+  sistem.daftar_muzakki.forEach((m, i) => {
+    const nominal = m.jenis_zakat === "beras" ? `${kg(m.jumlah_beras_kg)}` : rp0(m.jumlah_uang_rp);
+    const isi = [i, m.id, m.nama, m.alamat, m.jumlah_anggota, m.jenis_zakat, m.tanggal_bayar];
+    tabel.push(`<tr>${isi.map(v => sel(v, GAYA_XLS.td(""))).join("")}</tr>`);
+  });
+  // Mustahik
+  tabel.push(barisBagian("2. DAFTAR PENERIMA & PENYALURAN ZAKAT (MUSTAHIK)", 10));
+  const thead = ["Indeks","Kode","Nama","Alamat","Kategori","Verifikasi","Status","Beras (kg)","Uang (Rp)","Waktu"];
+  tabel.push(`<tr>${thead.map(h => sel(h, GAYA_XLS.th())).join("")}</tr>`);
+  sistem.daftar_mustahik.forEach((m, i) => {
+    const isi = [i, m.id, m.nama, m.alamat, m.kategori, m.terverifikasi ? "Ya" : "Belum", m.status_penyaluran,
+      m.diterima_beras_kg > 0 ? `${kg(m.diterima_beras_kg)}` : "-",
+      m.diterima_uang_rp > 0 ? rp0(m.diterima_uang_rp) : "-",
+      m.waktu_penyaluran || "-"];
+    tabel.push(`<tr>${isi.map(v => sel(v, GAYA_XLS.td(""))).join("")}</tr>`);
+  });
+  tabel.push("</table></body></html>");
+  const blob = new Blob(["\ufeff" + tabel.join("")], { type: "application/vnd.ms-excel;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = "laporan-zakat-fitrah.csv";
+  a.href = url; a.download = "laporan-zakat-fitrah.xls";
   document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(url);
 }
 document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.getElementById("btn-unduh-csv");
-  if (btn) btn.addEventListener("click", eksporCSV);
+  const btn = document.getElementById("btn-unduh-xls");
+  if (btn) btn.addEventListener("click", eksporExcel);
 });

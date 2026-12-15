@@ -534,3 +534,100 @@ class SistemZakat:
             writer.writerow([idx, m.id, m.nama, m.alamat, m.kategori, "Ya" if m.terverifikasi else "Belum", m.status_penyaluran, m.diterima_beras_kg, m.diterima_uang_rp, m.waktu_penyaluran or "-"])
 
         return buf.getvalue()
+
+    # --- Fitur F: Ekspor Excel (.xlsx) ---
+    def ekspor_xlsx(self) -> bytes:
+        from openpyxl import Workbook
+        from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+
+        hijau = "047857"
+        hijau_muda = "D1FAE5"
+        abu_muda = "F1F5F9"
+        teks_muda = "475569"
+        warna_border = "C7D2E0"
+        side = Side(style="thin", color=warna_border)
+        border = Border(left=side, right=side, top=side, bottom=side)
+        r = self.hitung_ringkasan()
+
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Laporan Zakat"
+        ws.sheet_view.showGridLines = False
+
+        def tulis(baris, kolom, nilai, bold=False, size=11, fill=None, warna=None,
+                  align="left", merge=None, border_sel=None):
+            cel = ws.cell(column=kolom, row=baris, value=nilai)
+            cel.font = Font(bold=bold, size=size, color=warna or "0F172A")
+            cel.alignment = Alignment(horizontal=align, vertical="center", wrap_text=(align == "left" and isinstance(nilai, str) and len(nilai) > 40))
+            if fill:
+                cel.fill = PatternFill("solid", fgColor=fill)
+            if border_sel:
+                cel.border = border_sel
+            if merge:
+                ws.merge_cells(start_row=baris, start_column=kolom, end_row=baris, end_column=merge[0])
+            return cel
+
+        # ---- Judul ----
+        tulis(1, 1, f"LAPORAN ZAKAT FITRAH - {self.nama_masjid}",
+              bold=True, size=14, fill=hijau, warna="FFFFFF", merge=(7,))
+        ws.row_dimensions[1].height = 24
+        tulis(2, 1, f"Tanggal Ekspor: {self._tanggal_sekarang()}", size=10, warna=teks_muda, merge=(7,))
+
+        # ---- Ringkasan ----
+        tulis(4, 1, "RINGKASAN", bold=True, size=12, fill=hijau_muda, warna="065F46", merge=(5,))
+        ringkasan = [
+            ("Total Muzakki", f"{r['total_muzakki']} KK ({r['total_jiwa']} jiwa)"),
+            ("Total Jiwa", r["total_jiwa"]),
+            ("Beras Terkumpul", f"{r['beras_masuk']} kg"),
+            ("Uang Terkumpul", f"Rp {r['uang_masuk']:,.0f}".replace(",", ".")),
+            ("Beras Disalurkan", f"{r['beras_keluar']} kg"),
+            ("Uang Disalurkan", f"Rp {r['uang_keluar']:,.0f}".replace(",", ".")),
+            ("Sisa Beras", f"{r['sisa_beras']} kg"),
+            ("Sisa Uang", f"Rp {r['sisa_uang']:,.0f}".replace(",", ".")),
+        ]
+        for i, (k, v) in enumerate(ringkasan):
+            baris = 5 + i
+            tulis(baris, 1, k, fill=abu_muda, border_sel=border)
+            tulis(baris, 2, v, border_sel=border)
+
+        # ---- Tabel Muzakki ----
+        n_muzakki = 13 + len(self.daftar_muzakki)
+        tulis(n_muzakki, 1, "1. DAFTAR PEMBAYAR ZAKAT (MUZAKKI)", bold=True, size=12, fill=hijau_muda, warna="065F46", merge=(7,))
+        judul_muzakki = ["Indeks", "Kode", "Nama", "Alamat", "Jiwa", "Jenis", "Tanggal"]
+        n = n_muzakki + 1
+        for k, judul in enumerate(judul_muzakki, start=1):
+            tulis(n, k, judul, bold=True, fill=hijau, warna="FFFFFF", border_sel=border)
+        for i, m in enumerate(self.daftar_muzakki, start=1):
+            baris = n + i
+            nominal = f"{m.jumlah_beras_kg} kg" if m.jenis_zakat == "beras" else f"Rp {m.jumlah_uang_rp:,.0f}".replace(",", ".")
+            values = [i, m.id, m.nama, m.alamat, m.jumlah_anggota, nominal, m.tanggal_bayar]
+            for k, v in enumerate(values, start=1):
+                tulis(baris, k, v, border_sel=border)
+
+        # ---- Tabel Mustahik ----
+        n_mustahik = n_muzakki + len(self.daftar_muzakki) + 4
+        tulis(n_mustahik, 1, "2. DAFTAR PENERIMA & PENYALURAN ZAKAT (MUSTAHIK)", bold=True, size=12, fill=hijau_muda, warna="065F46", merge=(8,))
+        judul_mustahik = ["Indeks", "Kode", "Nama", "Alamat", "Kategori", "Verifikasi", "Status", "Beras (kg)", "Uang (Rp)", "Waktu"]
+        n = n_mustahik + 1
+        for k, judul in enumerate(judul_mustahik, start=1):
+            tulis(n, k, judul, bold=True, fill=hijau, warna="FFFFFF", border_sel=border)
+        for i, m in enumerate(self.daftar_mustahik, start=1):
+            baris = n + i
+            values = [i, m.id, m.nama, m.alamat, m.kategori, "Ya" if m.terverifikasi else "Belum",
+                      m.status_penyaluran,
+                      f"{m.diterima_beras_kg:g} kg" if m.diterima_beras_kg > 0 else "-",
+                      f"Rp {m.diterima_uang_rp:,.0f}".replace(",", ".") if m.diterima_uang_rp > 0 else "-",
+                      m.waktu_penyaluran or "-"]
+            for k, v in enumerate(values, start=1):
+                tulis(baris, k, v, border_sel=border)
+
+        # ---- Lebar kolom & area cetak ----
+        for k, lebar in [(1, 8), (2, 12), (3, 26), (4, 34), (5, 9), (6, 12), (7, 12), (8, 12), (9, 12), (10, 16)]:
+            ws.column_dimensions[chr(64 + k)].width = lebar
+        ws.print_area = f"A1:{chr(64 + len(judul_mustahik))}{n + len(self.daftar_mustahik)}"
+        ws.page_setup.orientation = "landscape"
+        ws.page_setup.fitToWidth = 1
+
+        buf = io.BytesIO()
+        wb.save(buf)
+        return buf.getvalue()

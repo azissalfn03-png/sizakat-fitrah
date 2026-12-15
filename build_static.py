@@ -124,7 +124,7 @@ PATCHES = {
         ('<div class="kv-list">{{BARIS_LOG}}</div>', '<div class="kv-list"><div id="baris-log"></div></div>'),
     ],
     "laporan.html": [
-        ('<a href="/unduh/csv" class="btn btn-primary">Unduh CSV</a>', '<button type="button" class="btn btn-primary" id="btn-unduh-csv">Unduh CSV</button>'),
+        ('<a href="/unduh/xlsx" class="btn btn-primary">Unduh Excel (.xlsx)</a>', '<button type="button" class="btn btn-primary" id="btn-unduh-xls">Unduh Excel</button>'),
         ('<h2 style="font-size:22px; margin-top:4px;">{{NAMA_MASJID}}</h2>', '<h2 style="font-size:22px; margin-top:4px;" id="lp-masjid">{{NAMA_MASJID}}</h2>'),
         ('<span>Tanggal Laporan: {{TANGGAL}}</span>', '<span id="lp-tanggal">{{TANGGAL}}</span>'),
         ('<div class="num" style="font-size:16px; font-weight:600; margin-top:4px;">{{TOTAL_MUZAKKI}} KK ({{TOTAL_JIWA}} jiwa)</div>', '<div class="num" style="font-size:16px; font-weight:600; margin-top:4px;" id="lp-total-muzakki">{{TOTAL_MUZAKKI}} KK ({{TOTAL_JIWA}} jiwa)</div>'),

@@ -412,6 +412,17 @@ def v_csv():
     return Response(data, mimetype="text/csv",
                     headers={"Content-Disposition": 'attachment; filename="laporan-zakat-fitrah.csv"'})
 
+@app.route("/unduh/xlsx")
+def v_xlsx():
+    try:
+        data = sistem.ekspor_xlsx()
+    except ImportError:
+        return redirect("/laporan?pesan=openpyxl belum terpasang. Jalankan: pip install openpyxl")
+    from urllib.parse import quote
+    nama = quote("laporan-zakat-fitrah.xlsx")
+    return Response(data, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename*=UTF-8\'\'{nama}'})
+
 
 @app.route("/health")
 def v_health():
