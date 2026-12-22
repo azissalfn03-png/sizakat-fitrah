@@ -2,87 +2,10 @@
 <html lang="id">
 <!-- ============================================================
      LAYOUT INDUK (Kerangka Semua Halaman)
-     Template Flask. Isi halaman dikirim lewat 4 placeholder:
-       Ringkasan Zakat     -> judul halaman
-       Masjid Al-Falah Muhammadiyah -> nama masjid (dari STRUCT SistemZakat)
-       
-<a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
-<a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
-<a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
-<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean Penyaluran</span><span class="num nav-count" data-count="antrean"></span></a>
-<a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
-<a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
-  -> daftar menu (dibuatkan di app.py)
-       <div class="flash" id="flash" style="display:none;"></div>/<!-- ============================================================
-     HALAMAN RINGKASAN ZAKAT (beranda)
-     Menampilkan 4 KPI utama + antrean berikutnya + sebaran Asnaf.
-     Angka diisi oleh fungsi bangun_ringkasan() di app.py
-     ============================================================ -->
-<div class="page-head">
-  <div>
-    <h1>Sistem Pendataan &amp; Penyaluran Zakat Fitrah</h1>
-    <p>Masjid Al-Falah Muhammadiyah · Standar Zakat: <span class="mono">2.5 kg</span> atau <span class="mono">Rp 45.000</span> per jiwa</p>
-  </div>
-  <div class="actions-inline">
-    <a href="./pengaturan.html" class="btn">Atur Standar Zakat</a>
-    <!-- Tombol reset: memanggil route /reset di app.py -->
-    <form data-aksi="reset" style="display:inline;">
-      <button type="submit" class="btn">Reset Data Contoh</button>
-    </form>
-  </div>
-</div>
-
-<!-- ===== GRID 4 KARTU KPI: ringkasan penerimaan & penyaluran ===== -->
-<section class="kpi-grid">
-  <div class="card">
-    <div class="kpi-label">Total Pembayar (Muzakki)</div>
-    <div class="kpi-value" id="kpi-muzakki">6 KK</div>
-    <div class="kpi-sub" id="kpi-jiwa">21 jiwa tercatat</div>
-  </div>
-  <div class="card">
-    <div class="kpi-label">Zakat Beras Terkumpul</div>
-    <div class="kpi-value" id="kpi-beras">32.5 kg</div>
-    <div class="kpi-sub" id="kpi-beras-sub">Disalurkan 7.5 kg · Sisa 25 kg</div>
-  </div>
-  <div class="card">
-    <div class="kpi-label">Zakat Uang Terkumpul</div>
-    <div class="kpi-value" id="kpi-uang">Rp 360.000</div>
-    <div class="kpi-sub" id="kpi-uang-sub">Disalurkan Rp 45.000 · Sisa Rp 315.000</div>
-  </div>
-  <div class="card">
-    <div class="kpi-label">Realisasi Mustahik</div>
-    <div class="kpi-value" style="color:var(--accent);" id="kpi-realisasi">2 / 7</div>
-    <div class="kpi-sub" id="kpi-realisasi-sub">6 terverifikasi · 3 dalam antrean</div>
-  </div>
-</section>
-
-<section class="two-col">
-  <!-- Kartu kiri: warga terdepan di QUEUE antrean (FIFO) -->
-  <div class="card col-7">
-    <div class="card-header">
-      <div>
-        <h2>Antrean Penyaluran Berikutnya</h2>
-        <div class="card-sub">Warga yang masuk antrean lebih dulu akan dilayani lebih dulu</div>
-      </div>
-      <a href="./antrean.html" class="btn btn-soft btn-sm">Kelola Antrean</a>
-    </div>
-    <div id="blok-antrean"></div>
-  </div>
-
-  <!-- Kartu kanan: progres penyaluran per kategori Asnaf -->
-  <div class="card col-5">
-    <div class="card-header">
-      <div>
-        <h2>Sebaran Kategori Mustahik</h2>
-        <div class="card-sub">Status penyaluran per golongan penerima (Asnaf)</div>
-      </div>
-      <a href="./mustahik.html" class="btn btn-sm">Lihat Semua</a>
-    </div>
-    <div id="baris-asnaf"></div>
-  </div>
-</section>
-
- -> notifikasi & isi halaman
+     Template Flask. Isi halaman dikirim lewat 4 placeholder bernama:
+       JUDUL, NAMA_MASJID, NAVIGASI, PESAN dan KONTEN
+       (ditulis tanpa tanda kurung wol di sini agar tidak ikut
+        disubstitusi oleh app.py / build_static.py)
      ============================================================ -->
 <head>
   <meta charset="UTF-8" />
