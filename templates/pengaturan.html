@@ -26,6 +26,20 @@
   </form>
 </section>
 
+<section class="card" style="max-width:600px;">
+  <div class="card-header">
+    <div>
+      <h2>Reset ke Data Default</h2>
+      <div class="card-sub">Mengembalikan seluruh data ke contoh awal (nama masjid, standar beras/uang, muzakki, mustahik, antrean, riwayat)</div>
+    </div>
+  </div>
+  <form method="POST" action="/reset" class="form-grid" onsubmit="return confirm('Yakin kembalikan seluruh data ke data default? Data yang ada sekarang akan hilang.');">
+    <div class="form-full actions-inline">
+      <button type="submit" class="btn">Reset ke Data Default</button>
+    </div>
+  </form>
+</section>
+
 <section class="card" style="max-width:600px; border-color:var(--danger-bg);">
   <div class="card-header">
     <div>

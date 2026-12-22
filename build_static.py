@@ -137,6 +137,8 @@ PATCHES = {
     ],
     "pengaturan.html": [
         ('<form method="POST" action="/pengaturan" class="form-grid">', '<form data-aksi="pengaturan" class="form-grid">'),
+        ('<form method="POST" action="/reset" class="form-grid"', '<form data-aksi="reset" class="form-grid"'),
+        ("onsubmit=\"return confirm('Yakin kembalikan seluruh data ke data default? Data yang ada sekarang akan hilang.');\"", ''),
         ('<form method="POST" action="/bersihkan" class="form-grid"', '<form data-aksi="bersihkan" class="form-grid"'),
         ('onsubmit="return confirm(\'Yakin kosongkan semua data? Tindakan ini tidak bisa dibatalkan.\');"', ''),
         ('<input id="cfg-masjid" name="nama_masjid" type="text" required value="{{NAMA_MASJID}}" />',

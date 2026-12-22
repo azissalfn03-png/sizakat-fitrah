@@ -346,7 +346,9 @@ function bindForms() {
         case "bersihkan":
           if (!confirm("Yakin kosongkan semua data? Tindakan ini tidak bisa dibatalkan.")) ev.preventDefault();
           else hasil = { ok: true, pesan: sistem.bersihkan_data() }; break;
-        case "reset": sistem.reset_data_contoh(); hasil = { ok: true, pesan: "Data dikembalikan ke data contoh awal." }; break;
+        case "reset":
+          if (!confirm("Yakin kembalikan seluruh data ke data default? Data yang ada sekarang akan hilang.")) ev.preventDefault();
+          else { sistem.reset_data_contoh(); hasil = { ok: true, pesan: "Data dikembalikan ke data contoh awal." }; } break;
       }
       renderHalaman();
       showPesan(hasil.pesan);
