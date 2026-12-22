@@ -2,10 +2,22 @@
 ==============================================================================
 MODUL STRUKTUR DATA - SISTEM PENDATAAN & PENYALURAN ZAKAT FITRAH
 ==============================================================================
-Komponen:
-A. Data Muzakki, Mustahik, dan Item Antrean (dataclass)
-B. Daftar Data     -> list (daftar_muzakki, daftar_mustahik)
-C. Antrean         -> Class QueueAntrean (masuk di belakang, dilayani dari depan)
+PETA STRUKTUR DATA YANG DIPAKAI:
+  [STRUCT]  = record/data berisi beberapa kolom -> dataclass
+               -> Muzakki, Mustahik, ItemAntrean, CatatanQueue
+
+  [ARRAY]   = kumpulan data berurutan, diakses lewat indeks -> list Python
+               -> daftar_muzakki, daftar_mustahik, riwayat_queue
+               -> hasil pencarian = list of tuple (indeks, objek Struct)
+
+  [QUEUE]   = struktur antrean FIFO (First In, First Out):
+               masuk di belakang (enqueue), dilayani/diambil dari depan (dequeue)
+               -> class QueueAntrean, dipakai sebagai self.antrean
+
+ALUR DATA:
+  Panitia isi data Muzakki (pembayar) & Mustahik (penerima) -> disimpan di ARRAY.
+  Mustahik terverifikasi masuk QUEUE antrean -> dilayani satu per satu
+  dari paling depan -> status penyaluran diperbarui.
 ==============================================================================
 """
 
@@ -43,8 +55,10 @@ ANGGOTA_KELOMPOK = [
 
 
 # ==============================================================================
-# 1. DATA - Menggabungkan data satu orang dalam satu objek
+# 1. STRUCT (RECORD) - Menggabungkan beberapa data satu orang dalam satu objek
 # ==============================================================================
+# Setiap kelass dataclass = satu STRUCT: wadah yang menyimpan kolom-kolom data
+# yang saling berkaitan, seperti struct di C / record di Pascal.
 @dataclass
 class Muzakki:
     id: str
@@ -89,8 +103,10 @@ class CatatanQueue:
 
 
 # ==============================================================================
-# 2. ANTREAN - Prinsip First In, First Out untuk Penyaluran
+# 2. QUEUE (FIFO) - Prinsip First In, First Out untuk Penyaluran
 # ==============================================================================
+# Queue diimplementasikan dengan list; bagian paling depan = antrean pertama
+# yang dilayani karena penyaluran zakat bersifat adil sesuai urutan masuk.
 class QueueAntrean:
     """Antrean penyaluran zakat: yang masuk lebih dulu dilayani lebih dulu."""
 
@@ -114,11 +130,11 @@ class QueueAntrean:
         return len(self.items) - 1
 
     def enqueue(self, item: ItemAntrean) -> None:
-        """Menambahkan warga ke posisi paling belakang."""
+        """Menambahkan warga ke posisi paling belakang (OPERASI ENQUEUE / INSERT)."""
         self.items.append(item)
 
     def dequeue(self) -> Optional[ItemAntrean]:
-        """Mengambil dan mengeluarkan warga paling depan."""
+        """Mengambil dan mengeluarkan warga paling depan (OPERASI DEQUEUE / DELETE)."""
         if self.is_empty():
             return None
         return self.items.pop(0)
@@ -145,7 +161,12 @@ class QueueAntrean:
 
 
 # ==============================================================================
-# 3. PENGELOLA DATA (Daftar + Antrean + Penyimpanan JSON)
+# 3. PENGELOLA DATA (ARRAY daftar + QUEUE antrean + Penyimpanan JSON)
+# ==============================================================================
+# SistemZakat memegang SEMUA struktur data:
+#   - ARRAY  : daftar_muzakki, daftar_mustahik, riwayat_queue
+#   - QUEUE  : antrean
+# Setiap perubahan disimpan ke file JSON lewat metode simpan() .
 # ==============================================================================
 class SistemZakat:
     def __init__(self, file_penyimpanan: str = FILE_DATA) -> None:
@@ -154,13 +175,17 @@ class SistemZakat:
         self.standar_beras_kg: float = 2.5
         self.standar_uang_rp: int = 45000
 
-        # DAFTAR DATA: Menyimpan kumpulan data Muzakki dan Mustahik
+        # ===== ARRAY 1: Daftar pembayar zakat (muzakki) =====
         self.daftar_muzakki: list[Muzakki] = []
+
+        # ===== ARRAY 2: Daftar penerima zakat (mustahik) =====
         self.daftar_mustahik: list[Mustahik] = []
 
-        # QUEUE (FIFO): Menyimpan urutan antrean penerima zakat
+        # ===== QUEUE: Antrean penyaluran penerima zakat (FIFO) =====
         self.antrean: QueueAntrean = QueueAntrean()
         self.nomor_antrean_berikutnya: int = 1
+
+        # ===== ARRAY 3: Riwayat log operasi queue (catatan audit) =====
         self.riwayat_queue: list[CatatanQueue] = []
 
         self.muat_atau_inisialisasi()
@@ -184,15 +209,16 @@ class SistemZakat:
 
     # --- Simpan & Muat Data ---
     def simpan(self) -> None:
+        # Menyimpan seluruh STRUCT menjadi dict, lalu ditulis sebagai file JSON.
         data = {
             "nama_masjid": self.nama_masjid,
             "standar_beras_kg": self.standar_beras_kg,
             "standar_uang_rp": self.standar_uang_rp,
             "nomor_antrean_berikutnya": self.nomor_antrean_berikutnya,
-            "daftar_muzakki": [asdict(m) for m in self.daftar_muzakki],
-            "daftar_mustahik": [asdict(m) for m in self.daftar_mustahik],
-            "antrean": [asdict(q) for q in self.antrean.items],
-            "riwayat_queue": [asdict(r) for r in self.riwayat_queue],
+            "daftar_muzakki": [asdict(m) for m in self.daftar_muzakki],     # ARRAY -> daftar dict
+            "daftar_mustahik": [asdict(m) for m in self.daftar_mustahik],   # ARRAY -> daftar dict
+            "antrean": [asdict(q) for q in self.antrean.items],              # QUEUE -> daftar dict
+            "riwayat_queue": [asdict(r) for r in self.riwayat_queue],        # ARRAY -> daftar dict
         }
         with open(self.file_penyimpanan, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
@@ -322,14 +348,15 @@ class SistemZakat:
         return f"Data Muzakki {muzakki_id} telah dihapus."
 
     def cari_muzakki(self, kata_kunci: str = "", filter_jenis: str = "semua") -> list[tuple[int, Muzakki]]:
-        hasil: list[tuple[int, Muzakki]] = []
+        # === TRAVERSAL ARRAY: telusuri daftar_muzakki dari indeks 0 sampai akhir ===
+        hasil: list[tuple[int, Muzakki]] = []           # ARRAY penampung hasil sementara
         q = kata_kunci.strip().lower()
-        for indeks, m in enumerate(self.daftar_muzakki):
+        for indeks, m in enumerate(self.daftar_muzakki):  # loop dari indeks 0, 1, 2, ...
             if filter_jenis != "semua" and m.jenis_zakat != filter_jenis:
                 continue
             if q and (q not in m.nama.lower() and q not in m.alamat.lower() and q not in m.id.lower()):
                 continue
-            hasil.append((indeks, m))
+            hasil.append((indeks, m))                   # simpan (indeks, data) yang cocok
         return hasil
 
     # --- Fitur B: Pendataan Mustahik ---
@@ -376,14 +403,15 @@ class SistemZakat:
         return None
 
     def cari_mustahik(self, kata_kunci: str = "", filter_status: str = "semua") -> list[tuple[int, Mustahik]]:
-        hasil: list[tuple[int, Mustahik]] = []
+        # === TRAVERSAL ARRAY: telusuri daftar_mustahik dari indeks 0 sampai akhir ===
+        hasil: list[tuple[int, Mustahik]] = []           # ARRAY penampung hasil sementara
         q = kata_kunci.strip().lower()
-        for indeks, m in enumerate(self.daftar_mustahik):
+        for indeks, m in enumerate(self.daftar_mustahik):  # loop dari indeks 0, 1, 2, ...
             if filter_status != "semua" and m.status_penyaluran != filter_status:
                 continue
             if q and (q not in m.nama.lower() and q not in m.alamat.lower() and q not in m.id.lower()):
                 continue
-            hasil.append((indeks, m))
+            hasil.append((indeks, m))                   # simpan (indeks, data) yang cocok
         return hasil
 
     # --- Fitur C: Hitung Total Zakat Terkumpul & Penyaluran ---
@@ -415,6 +443,7 @@ class SistemZakat:
 
     # --- Fitur D & E: Operasi Queue FIFO (Enqueue, Dequeue, Peek, Batal) ---
     def enqueue_mustahik(self, mustahik_id: str, jenis_jatah: str, jatah_beras_kg: float, jatah_uang_rp: int) -> tuple[bool, str]:
+        # === OPERASI ENQUEUE (INSERT): mustahik masuk ke BELAKANG antrean ===
         target = self.cari_mustahik_by_id(mustahik_id)
         if target is None:
             return False, "Mustahik tidak ditemukan."
@@ -438,14 +467,15 @@ class SistemZakat:
             jatah_uang_rp=uang,
             waktu_masuk=jam,
         )
-        self.antrean.enqueue(item)
+        self.antrean.enqueue(item)                      # <<< tambah ke BELAKANG antrean
         target.status_penyaluran = "Dalam Antrean"
         self.riwayat_queue.insert(0, CatatanQueue("TAMBAH", f"Antrean #{nomor} ({target.nama}) masuk ke antrean", jam))
         self.simpan()
         return True, f"{target.nama} berhasil masuk antrean #{nomor}."
 
     def dequeue_dan_salurkan(self, beras_kg: float, uang_rp: int) -> tuple[bool, str]:
-        front_item = self.antrean.dequeue()
+        # === OPERASI DEQUEUE (DELETE): mustahik paling DEPAN dikeluarkan & disalurkan ===
+        front_item = self.antrean.dequeue()             # <<< ambil dari DEPAN antrean
         if front_item is None:
             return False, "Antrean kosong, tidak ada warga untuk disalurkan."
 

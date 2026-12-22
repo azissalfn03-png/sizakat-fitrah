@@ -1,3 +1,11 @@
+<!-- ============================================================
+     HALAMAN PENDATAAN MUSTAHIK (Penerima Zakat)
+     Tiga bagian:
+       A. Form tambah mustahik -> POST /mustahik/tambah
+       B. Toolbar cari & filter status -> GET /mustahik
+       C. Tabel ARRAY daftar_mustahik (baris dihasilkan app.py)
+     Hanya mustahik TERVERIFIKASI yang boleh masuk antrean.
+     ============================================================ -->
 <div class="page-head">
   <div>
     <h1>Data Penerima Zakat (Mustahik)</h1>
@@ -5,6 +13,7 @@
   </div>
 </div>
 
+<!-- ===== A. FORM TAMBAH MUSTAHIK ===== -->
 <section class="card">
   <div class="card-header">
     <div>
@@ -23,6 +32,7 @@
     </div>
     <div class="field">
       <label for="mst-kat">Kategori Penerima (8 Asnaf)</label>
+      <!-- Opsi Asnaf dibuat dari ARRAY DAFTAR_ASNAF di struktur_data.py -->
       <select id="mst-kat" name="kategori">{{OPSI_ASNAF}}</select>
     </div>
     <div class="field" style="display:flex; align-items:flex-end; padding-bottom:6px;">
@@ -37,6 +47,7 @@
   </form>
 </section>
 
+<!-- ===== B. TOOLBAR CARI / FILTER STATUS ===== -->
 <div class="toolbar">
   <form method="GET" action="/mustahik" class="toolbar-form">
     <input type="search" name="cari" value="{{CARI}}" placeholder="Cari nama, alamat, atau kode Mustahik..." />
@@ -51,6 +62,7 @@
   </form>
 </div>
 
+<!-- ===== C. TABEL DAFTAR MUSTAHIK ===== -->
 <div class="table-wrap">
   <table>
     <thead>

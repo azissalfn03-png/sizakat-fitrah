@@ -1,3 +1,8 @@
+<!-- ============================================================
+     HALAMAN RINGKASAN ZAKAT (beranda)
+     Menampilkan 4 KPI utama + antrean berikutnya + sebaran Asnaf.
+     Angka diisi oleh fungsi bangun_ringkasan() di app.py
+     ============================================================ -->
 <div class="page-head">
   <div>
     <h1>Sistem Pendataan &amp; Penyaluran Zakat Fitrah</h1>
@@ -5,12 +10,14 @@
   </div>
   <div class="actions-inline">
     <a href="./pengaturan.html" class="btn">Atur Standar Zakat</a>
+    <!-- Tombol reset: memanggil route /reset di app.py -->
     <form method="POST" action="/reset" style="display:inline;">
       <button type="submit" class="btn">Reset Data Contoh</button>
     </form>
   </div>
 </div>
 
+<!-- ===== GRID 4 KARTU KPI: ringkasan penerimaan & penyaluran ===== -->
 <section class="kpi-grid">
   <div class="card">
     <div class="kpi-label">Total Pembayar (Muzakki)</div>
@@ -35,6 +42,7 @@
 </section>
 
 <section class="two-col">
+  <!-- Kartu kiri: warga terdepan di QUEUE antrean (FIFO) -->
   <div class="card col-7">
     <div class="card-header">
       <div>
@@ -46,6 +54,7 @@
     {{BLOK_ANTREAN}}
   </div>
 
+  <!-- Kartu kanan: progres penyaluran per kategori Asnaf -->
   <div class="card col-5">
     <div class="card-header">
       <div>

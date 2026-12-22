@@ -1,10 +1,20 @@
-/* SiZakat Fitrah — aplikasi pendataan & penyaluran zakat fitrah (versi web).
- * Data tersimpan di localStorage browser. */
+/* =============================================================================
+ * SiZakat Fitrah — versi web STATIC (GitHub Pages).
+ * =============================================================================
+ * Duplikat logika struktur_data.py dalam JavaScript agar aplikasi berjalan
+ * tanpa server Python. Data disimpan di localStorage browser (bukan file JSON).
+ *
+ * PETA STRUKTUR DATA (sama dengan Python):
+ *   STRUCT : kelas Muzakki, Mustahik, ItemAntrean, CatatanQueue (sel-sel data)
+ *   ARRAY  : daftar_muzakki, daftar_mustahik, riwayat_queue (list)
+ *   QUEUE  : class QueueAntrean -> antrean (FIFO: masuk di belakang)
+ *      -> proses ENQUEUE (tambah ke belakang) & DEQUEUE (layani dari depan)
+ * ============================================================================= */
 
 const DAFTAR_ASNAF = ["Fakir","Miskin","Amil","Muallaf","Riqab","Gharim","Fisabilillah","Ibnu Sabil"];
 const KUNCI_STORAGE = "sizakat_data_v1";
 
-/* ---------- DATA MUZAKKI, MUSTAHIK, ANTREAN ---------- */
+/* ---------- DATA: STRUCT (RECORD) pembayar & penerima zakat ---------- */
 class Muzakki {
   constructor(id, nama, alamat, jumlahAnggota, jenisZakat, berasKg, uangRp, tanggalBayar, catatan = "") {
     this.id = id; this.nama = nama; this.alamat = alamat;
@@ -31,16 +41,16 @@ class CatatanQueue {
   constructor(operasi, keterangan, waktu) { this.operasi = operasi; this.keterangan = keterangan; this.waktu = waktu; }
 }
 
-/* ---------- ANTREAN PENYALURAN ---------- */
+/* ---------- QUEUE (FIFO): antrean penyaluran, depan dilayani lebih dulu ---------- */
 class QueueAntrean {
   constructor() { this.items = []; }
   is_empty() { return this.items.length === 0; }
   size() { return this.items.length; }
   front_index() { return this.items.length ? 0 : -1; }
   rear_index() { return this.items.length - 1; }
-  enqueue(item) { this.items.push(item); }               // masuk di REAR
-  dequeue() { return this.is_empty() ? null : this.items.shift(); } // keluar dari FRONT
-  peek() { return this.is_empty() ? null : this.items[0]; }
+  enqueue(item) { this.items.push(item); }               // OPERASI ENQUEUE (INSERT) -> masuk di REAR
+  dequeue() { return this.is_empty() ? null : this.items.shift(); } // OPERASI DEQUEUE (DELETE) -> keluar dari FRONT
+  peek() { return this.is_empty() ? null : this.items[0]; }         // melihat terdepan tanpa mengeluarkan
   ada_di_antrean(id) { return this.items.some(i => i.mustahik_id === id); }
   hapus(id) {
     const idx = this.items.findIndex(i => i.mustahik_id === id);
@@ -48,16 +58,16 @@ class QueueAntrean {
   }
 }
 
-/* ---------- PENGELOLA DATA ---------- */
+/* ---------- PENGELOLA DATA (ARRAY daftar + QUEUE antrean + localStorage) ---------- */
 const sistem = {
   nama_masjid: "Masjid Al-Falah Muhammadiyah",
   standar_beras_kg: 2.5,
   standar_uang_rp: 45000,
-  daftar_muzakki: [],
-  daftar_mustahik: [],
-  antrean: new QueueAntrean(),
+  daftar_muzakki: [],        // ARRAY data pembayar zakat
+  daftar_mustahik: [],       // ARRAY data penerima zakat
+  antrean: new QueueAntrean(), // QUEUE antrean penyaluran (FIFO)
   nomor_antrean_berikutnya: 1,
-  riwayat_queue: [],
+  riwayat_queue: [],         // ARRAY log operasi queue
 
   muat() {
     try {
@@ -79,6 +89,7 @@ const sistem = {
     this.reset_data_contoh();
   },
   simpan() {
+    // Simpan seluruh data (STRUCT -> dict) ke localStorage sebagai JSON
     localStorage.setItem(KUNCI_STORAGE, JSON.stringify({
       nama_masjid: this.nama_masjid, standar_beras_kg: this.standar_beras_kg,
       standar_uang_rp: this.standar_uang_rp, nomor_antrean_berikutnya: this.nomor_antrean_berikutnya,
@@ -90,6 +101,7 @@ const sistem = {
   _tanggal() { return new Date().toISOString().slice(0, 10); },
   _waktu_lengkap() { return this._tanggal() + " " + this._jam(); },
   _kode(awalan, daftar) {
+    // Membuat kode baru (MZK-004, MST-008) dari ARRAY data yang ada
     let maks = 0;
     for (const x of daftar) {
       const bag = x.id.split("-");
@@ -99,6 +111,7 @@ const sistem = {
   },
 
   reset_data_contoh() {
+    // Mengisi data contoh awal (dipakai saat tombol Reset / data kosong)
     this.nama_masjid = "Masjid Al-Falah Muhammadiyah";
     this.standar_beras_kg = 2.5; this.standar_uang_rp = 45000;
     const M = (id,n,a,j,jz,b,u,t,c="") => new Muzakki(id,n,a,j,jz,b,u,t,c);
@@ -218,6 +231,7 @@ const sistem = {
   },
 
   enqueue_mustahik(mustahikId, jenisJatah, berasKg, uangRp) {
+    // === OPERASI ENQUEUE (INSERT): tambah mustahik ke BELAKANG antrean ===
     const target = this.cari_mustahik_by_id(mustahikId);
     if (!target) return { ok: false, pesan: "Mustahik tidak ditemukan." };
     if (!target.terverifikasi) return { ok: false, pesan: "Ditolak: Mustahik belum diverifikasi panitia." };
@@ -226,7 +240,7 @@ const sistem = {
     const jenis = jenisJatah === "uang" ? "uang" : "beras";
     const nomor = this.nomor_antrean_berikutnya++;
     const jam = this._jam();
-    this.antrean.enqueue(new ItemAntrean(nomor, mustahikId, jenis,
+    this.antrean.enqueue(new ItemAntrean(nomor, mustahikId, jenis,       // <<< ke belakang (REAR)
       jenis === "beras" ? parseFloat(berasKg) || 0 : 0,
       jenis === "uang" ? parseInt(uangRp, 10) || 0 : 0, jam));
     target.status_penyaluran = "Dalam Antrean";
@@ -235,7 +249,8 @@ const sistem = {
     return { ok: true, pesan: `${target.nama} berhasil masuk antrean #${nomor}.` };
   },
   dequeue_dan_salurkan(berasKg, uangRp) {
-    const front = this.antrean.dequeue();
+    // === OPERASI DEQUEUE (DELETE): ambil mustahik paling DEPAN =====
+    const front = this.antrean.dequeue();                 // <<< dari depan (FRONT)
     if (!front) return { ok: false, pesan: "Antrean kosong, tidak ada warga untuk disalurkan." };
     const target = this.cari_mustahik_by_id(front.mustahik_id);
     const jam = this._jam();

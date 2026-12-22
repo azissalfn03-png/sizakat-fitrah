@@ -1,3 +1,11 @@
+<!-- ============================================================
+     HALAMAN ANTREAN PENYALURAN (QUEUE - FIFO)
+     Empat bagian:
+       A. Jalur antrean (visualisasi QUEUE: depan -> belakang)
+       B. Layani warga terdepan  -> DEQUEUE
+       C. Tambah ke antrean      -> ENQUEUE
+       D. Riwayat log operasi queue
+     ============================================================ -->
 <div class="page-head">
   <div>
     <h1>Antrean Penyaluran Zakat</h1>
@@ -5,12 +13,14 @@
   </div>
 </div>
 
+<!-- ===== A. JALUR ANTREAN: visualisasi QUEUE FIFO ===== -->
 <section class="card">
   <div class="card-header">
     <div>
       <h2>Jalur Antrean Penyaluran</h2>
       <div class="card-sub">Jumlah antrean: {{QUEUE_SIZE}}</div>
     </div>
+    <!-- Peek: melihat warga terdepan tanpa mengeluarkannya -->
     <form method="POST" action="/antrean/peek">
       <button type="submit" class="btn btn-sm">Lihat Antrean Depan</button>
     </form>
@@ -19,6 +29,7 @@
 </section>
 
 <section class="two-col">
+  <!-- ===== B. DEQUEUE: layani warga paling depan ===== -->
   <div class="card col-6">
     <div class="card-header">
       <div>
@@ -29,6 +40,7 @@
     {{PANEL_DEQUEUE}}
   </div>
 
+  <!-- ===== C. ENQUEUE: tambah warga baru ke belakang ===== -->
   <div class="card col-6">
     <div class="card-header">
       <div>
@@ -40,6 +52,7 @@
   </div>
 </section>
 
+<!-- ===== D. RIWAYAT OPERASI QUEUE (log audit) ===== -->
 <section class="card">
   <div class="card-header">
     <h2>Riwayat Antrean</h2>

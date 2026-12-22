@@ -1,72 +1,34 @@
 <!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pendataan Mustahik — SiZakat Fitrah</title>
-  <meta name="description" content="Aplikasi pendataan dan penyaluran zakat fitrah untuk panitia masjid." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Bricolage+Grotesque:wght@600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./static/style.css" />
-  <script defer src="./static/app.js"></script>
-</head>
-<body data-page="mustahik">
-  <div class="app-shell">
-    <input type="checkbox" id="nav-toggle" class="nav-toggle-box" aria-hidden="true" />
-    <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
-
-    <aside class="sidebar" id="sidebar">
-      <div>
-        <div class="sidebar-brand">
-          <strong>SiZakat Fitrah</strong>
-          <span>Masjid Al-Falah Muhammadiyah</span>
-        </div>
-        <nav class="sidebar-nav" aria-label="Menu Utama">
-          
+<!-- ============================================================
+     LAYOUT INDUK (Kerangka Semua Halaman)
+     Template Flask. Isi halaman dikirim lewat 4 placeholder:
+       Pendataan Mustahik     -> judul halaman
+       Masjid Al-Falah Muhammadiyah -> nama masjid (dari STRUCT SistemZakat)
+       
 <a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
 <a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
 <a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
 <a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean Penyaluran</span><span class="num nav-count" data-count="antrean"></span></a>
 <a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
 <a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
-
-        </nav>
-      </div>
-      <div class="sidebar-footer">
-        <strong>Panitia Zakat Fitrah</strong>
-        Pendataan · Penyaluran · Laporan
-      </div>
-    </aside>
-
-    <div class="main-area">
-      <header class="topbar">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <label for="nav-toggle" class="nav-burger" aria-label="Buka menu">
-            <span></span><span></span><span></span>
-          </label>
-          <div class="breadcrumb">
-            <span>SiZakat</span>
-            <span>/</span>
-            <strong>Pendataan Mustahik</strong>
-          </div>
-        </div>
-        <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
-      </header>
-
-      <main class="content">
-        <div class="flash" id="flash" style="display:none;"></div>
-        <div class="page-head">
+  -> daftar menu (dibuatkan di app.py)
+       <div class="flash" id="flash" style="display:none;"></div>/<!-- ============================================================
+     HALAMAN PENDATAAN MUSTAHIK (Penerima Zakat)
+     Tiga bagian:
+       A. Form tambah mustahik -> POST /mustahik/tambah
+       B. Toolbar cari & filter status -> GET /mustahik
+       C. Tabel ARRAY daftar_mustahik (baris dihasilkan app.py)
+     Hanya mustahik TERVERIFIKASI yang boleh masuk antrean.
+     ============================================================ -->
+<div class="page-head">
   <div>
     <h1>Data Penerima Zakat (Mustahik)</h1>
     <p><span id="mst-total-kata">6 warga</span></p>
   </div>
 </div>
 
+<!-- ===== A. FORM TAMBAH MUSTAHIK ===== -->
 <section class="card">
   <div class="card-header">
     <div>
@@ -85,6 +47,7 @@
     </div>
     <div class="field">
       <label for="mst-kat">Kategori Penerima (8 Asnaf)</label>
+      <!-- Opsi Asnaf dibuat dari ARRAY DAFTAR_ASNAF di struktur_data.py -->
       <select id="mst-kat" name="kategori"><option value="Fakir">Fakir</option></select>
     </div>
     <div class="field" style="display:flex; align-items:flex-end; padding-bottom:6px;">
@@ -99,6 +62,7 @@
   </form>
 </section>
 
+<!-- ===== B. TOOLBAR CARI / FILTER STATUS ===== -->
 <div class="toolbar">
   <form method="GET" action="mustahik.html" class="toolbar-form" data-reload="no">
     <input type="search" name="cari" value="" placeholder="Cari nama, alamat, atau kode Mustahik..." />
@@ -113,6 +77,158 @@
   </form>
 </div>
 
+<!-- ===== C. TABEL DAFTAR MUSTAHIK ===== -->
+<div class="table-wrap">
+  <table id="tabel-mustahik">
+    <thead>
+      <tr>
+        <th>Indeks</th>
+        <th>Kode</th>
+        <th>Nama &amp; Alamat</th>
+        <th>Asnaf</th>
+        <th>Verifikasi</th>
+        <th>Status Penyaluran</th>
+        <th class="text-right">Diterima</th>
+        <th class="text-right">Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="tabel-mustahik-body"></tbody>
+  </table>
+</div>
+ -> notifikasi & isi halaman
+     ============================================================ -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pendataan Mustahik — SiZakat Fitrah</title>
+  <meta name="description" content="Aplikasi pendataan dan penyaluran zakat fitrah untuk panitia masjid." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Bricolage+Grotesque:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./static/style.css" />
+  <script defer src="./static/app.js"></script>
+</head>
+<body data-page="mustahik">
+  <!-- ===== KERANGKA APLIKASI: sidebar (menu) + area utama (konten) ===== -->
+  <div class="app-shell">
+    <!-- Checkbox tersembunyi: menandai menu buka/tutup (dikendalikan CSS) -->
+    <input type="checkbox" id="nav-toggle" class="nav-toggle-box" aria-hidden="true" />
+    <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
+
+    <!-- ===== SIDEBAR / MENU NAVIGASI ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <strong>SiZakat Fitrah</strong>
+          <span>Masjid Al-Falah Muhammadiyah</span>
+        </div>
+        <!-- Daftar menu diisi app.py (loop over list menu = ARRAY) -->
+        <nav class="sidebar-nav" aria-label="Menu Utama">
+          
+<a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
+<a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
+<a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
+<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean Penyaluran</span><span class="num nav-count" data-count="antrean"></span></a>
+<a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
+<a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
+
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <strong>Panitia Zakat Fitrah</strong>
+        Pendataan · Penyaluran · Laporan
+      </div>
+    </aside>
+
+    <!-- ===== AREA UTAMA: topbar + konten tiap halaman ===== -->
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <!-- Tombol hamburger untuk membuka sidebar di layar kecil -->
+          <label for="nav-toggle" class="nav-burger" aria-label="Buka menu">
+            <span></span><span></span><span></span>
+          </label>
+          <div class="breadcrumb">
+            <span>SiZakat</span>
+            <span>/</span>
+            <strong>Pendataan Mustahik</strong>
+          </div>
+        </div>
+        <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
+      </header>
+
+      <!-- Konten halaman: pesan flash (jika ada) + isi dari masing-masing template -->
+      <main class="content">
+        <div class="flash" id="flash" style="display:none;"></div>
+        <!-- ============================================================
+     HALAMAN PENDATAAN MUSTAHIK (Penerima Zakat)
+     Tiga bagian:
+       A. Form tambah mustahik -> POST /mustahik/tambah
+       B. Toolbar cari & filter status -> GET /mustahik
+       C. Tabel ARRAY daftar_mustahik (baris dihasilkan app.py)
+     Hanya mustahik TERVERIFIKASI yang boleh masuk antrean.
+     ============================================================ -->
+<div class="page-head">
+  <div>
+    <h1>Data Penerima Zakat (Mustahik)</h1>
+    <p><span id="mst-total-kata">6 warga</span></p>
+  </div>
+</div>
+
+<!-- ===== A. FORM TAMBAH MUSTAHIK ===== -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Tambah Data Mustahik Baru</h2>
+      <div class="card-sub">Warga wajib diverifikasi panitia sebelum dapat masuk antrean penyaluran</div>
+    </div>
+  </div>
+  <form data-aksi="mustahik-tambah" class="form-grid">
+    <div class="field">
+      <label for="mst-nama">Nama Lengkap Mustahik</label>
+      <input id="mst-nama" name="nama" type="text" required placeholder="Contoh: Ibu Tukinem" />
+    </div>
+    <div class="field">
+      <label for="mst-alamat">Alamat / Wilayah</label>
+      <input id="mst-alamat" name="alamat" type="text" required placeholder="Contoh: Gang Mawar RT 02/RW 04" />
+    </div>
+    <div class="field">
+      <label for="mst-kat">Kategori Penerima (8 Asnaf)</label>
+      <!-- Opsi Asnaf dibuat dari ARRAY DAFTAR_ASNAF di struktur_data.py -->
+      <select id="mst-kat" name="kategori"><option value="Fakir">Fakir</option></select>
+    </div>
+    <div class="field" style="display:flex; align-items:flex-end; padding-bottom:6px;">
+      <label class="checkbox-row">
+        <input type="checkbox" name="terverifikasi" value="1" checked />
+        <span>Sudah diverifikasi panitia zakat</span>
+      </label>
+    </div>
+    <div class="form-full">
+      <button type="submit" class="btn btn-primary">Simpan Data Mustahik</button>
+    </div>
+  </form>
+</section>
+
+<!-- ===== B. TOOLBAR CARI / FILTER STATUS ===== -->
+<div class="toolbar">
+  <form method="GET" action="mustahik.html" class="toolbar-form" data-reload="no">
+    <input type="search" name="cari" value="" placeholder="Cari nama, alamat, atau kode Mustahik..." />
+    <select name="status">
+      <option value="semua" selected>Semua Status</option>
+      <option value="Belum Menerima" >Belum Menerima</option>
+      <option value="Dalam Antrean" >Dalam Antrean</option>
+      <option value="Sudah Menerima" >Sudah Menerima</option>
+    </select>
+    <button type="submit" class="btn">Cari / Filter</button>
+    <a href="./mustahik.html" class="btn">Reset</a>
+  </form>
+</div>
+
+<!-- ===== C. TABEL DAFTAR MUSTAHIK ===== -->
 <div class="table-wrap">
   <table id="tabel-mustahik">
     <thead>

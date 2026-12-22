@@ -1,3 +1,9 @@
+<!-- ============================================================
+     HALAMAN LAPORAN REKAPITULASI ZAKAT
+     Menampilkan ringkasan + dua tabel (Muzakki & Mustahik).
+     Semua angka dihitung dari hitung_ringkasan() di struktur_data.py.
+     Unduh xlsx -> route /unduh/xlsx (openpyxl).
+     ============================================================ -->
 <div class="page-head no-print">
   <div>
     <h1>Laporan Rekapitulasi Zakat Fitrah</h1>
@@ -9,6 +15,7 @@
 </div>
 
 <div class="card" style="display:flex; flex-direction:column; gap:24px;">
+  <!-- Kepala laporan resmi -->
   <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; border-bottom:1px solid var(--border); padding-bottom:16px;">
     <div>
       <div style="font-size:12px; color:var(--accent); font-weight:600;">Laporan Resmi Zakat Fitrah</div>
@@ -17,6 +24,7 @@
     </div>
   </div>
 
+  <!-- Ringkasan angka -->
   <div class="kpi-grid">
     <div style="padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
       <div class="kpi-label">Total Muzakki</div>
@@ -37,6 +45,7 @@
     </div>
   </div>
 
+  <!-- ===== Tabel 1: Daftar Pembayar Zakat (Muzakki) ===== -->
   <div>
     <h3 style="font-size:15px; margin-bottom:10px;">1. Daftar Pembayar Zakat (Muzakki)</h3>
     <div class="table-wrap">
@@ -49,6 +58,7 @@
     </div>
   </div>
 
+  <!-- ===== Tabel 2: Daftar Penerima & Penyaluran Zakat (Mustahik) ===== -->
   <div>
     <h3 style="font-size:15px; margin-bottom:10px;">2. Daftar Penerima &amp; Penyaluran Zakat (Mustahik)</h3>
     <div class="table-wrap">

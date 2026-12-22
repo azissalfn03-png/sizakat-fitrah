@@ -1,5 +1,81 @@
 <!doctype html>
 <html lang="id">
+<!-- ============================================================
+     LAYOUT INDUK (Kerangka Semua Halaman)
+     Template Flask. Isi halaman dikirim lewat 4 placeholder:
+       Antrean Penyaluran     -> judul halaman
+       Masjid Al-Falah Muhammadiyah -> nama masjid (dari STRUCT SistemZakat)
+       
+<a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
+<a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
+<a href="./mustahik.html" class="nav-link" data-page="mustahik"><span>Data Mustahik</span><span class="num nav-count" data-count="mustahik"></span></a>
+<a href="./antrean.html" class="nav-link" data-page="antrean"><span>Antrean Penyaluran</span><span class="num nav-count" data-count="antrean"></span></a>
+<a href="./laporan.html" class="nav-link" data-page="laporan"><span>Laporan Zakat</span></a>
+<a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
+  -> daftar menu (dibuatkan di app.py)
+       <div class="flash" id="flash" style="display:none;"></div>/<!-- ============================================================
+     HALAMAN ANTREAN PENYALURAN (QUEUE - FIFO)
+     Empat bagian:
+       A. Jalur antrean (visualisasi QUEUE: depan -> belakang)
+       B. Layani warga terdepan  -> DEQUEUE
+       C. Tambah ke antrean      -> ENQUEUE
+       D. Riwayat log operasi queue
+     ============================================================ -->
+<div class="page-head">
+  <div>
+    <h1>Antrean Penyaluran Zakat</h1>
+    <p>Warga lebih dulu masuk, lebih dulu dilayani · Sisa stok: <span class="mono" id="q-sisa-beras">25 kg</span> &amp; <span class="mono" id="q-sisa-uang">Rp 315.000</span></p>
+  </div>
+</div>
+
+<!-- ===== A. JALUR ANTREAN: visualisasi QUEUE FIFO ===== -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Jalur Antrean Penyaluran</h2>
+      <div class="card-sub">Jumlah antrean: <span id="q-size">3</span></div>
+    </div>
+    <!-- Peek: melihat warga terdepan tanpa mengeluarkannya -->
+    <form data-aksi="antrean-peek">
+      <button type="submit" class="btn btn-sm">Lihat Antrean Depan</button>
+    </form>
+  </div>
+  <div id="blok-jalur"></div>
+</section>
+
+<section class="two-col">
+  <!-- ===== B. DEQUEUE: layani warga paling depan ===== -->
+  <div class="card col-6">
+    <div class="card-header">
+      <div>
+        <h2>Layani Warga Paling Depan</h2>
+        <div class="card-sub">Melayani warga paling depan dan menandai status Sudah Menerima</div>
+      </div>
+    </div>
+    <div id="panel-dequeue"></div>
+  </div>
+
+  <!-- ===== C. ENQUEUE: tambah warga baru ke belakang ===== -->
+  <div class="card col-6">
+    <div class="card-header">
+      <div>
+        <h2>Tambah ke Antrean</h2>
+        <div class="card-sub">Hanya mustahik terverifikasi yang belum menerima zakat</div>
+      </div>
+    </div>
+    <div id="panel-enqueue"></div>
+  </div>
+</section>
+
+<!-- ===== D. RIWAYAT OPERASI QUEUE (log audit) ===== -->
+<section class="card">
+  <div class="card-header">
+    <h2>Riwayat Antrean</h2>
+  </div>
+  <div class="kv-list"><div id="baris-log"></div></div>
+</section>
+ -> notifikasi & isi halaman
+     ============================================================ -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,16 +92,20 @@
   <script defer src="./static/app.js"></script>
 </head>
 <body data-page="antrean">
+  <!-- ===== KERANGKA APLIKASI: sidebar (menu) + area utama (konten) ===== -->
   <div class="app-shell">
+    <!-- Checkbox tersembunyi: menandai menu buka/tutup (dikendalikan CSS) -->
     <input type="checkbox" id="nav-toggle" class="nav-toggle-box" aria-hidden="true" />
     <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
 
+    <!-- ===== SIDEBAR / MENU NAVIGASI ===== -->
     <aside class="sidebar" id="sidebar">
       <div>
         <div class="sidebar-brand">
           <strong>SiZakat Fitrah</strong>
           <span>Masjid Al-Falah Muhammadiyah</span>
         </div>
+        <!-- Daftar menu diisi app.py (loop over list menu = ARRAY) -->
         <nav class="sidebar-nav" aria-label="Menu Utama">
           
 <a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
@@ -43,9 +123,11 @@
       </div>
     </aside>
 
+    <!-- ===== AREA UTAMA: topbar + konten tiap halaman ===== -->
     <div class="main-area">
       <header class="topbar">
         <div style="display:flex; align-items:center; gap:10px;">
+          <!-- Tombol hamburger untuk membuka sidebar di layar kecil -->
           <label for="nav-toggle" class="nav-burger" aria-label="Buka menu">
             <span></span><span></span><span></span>
           </label>
@@ -58,21 +140,32 @@
         <a href="./muzakki.html#tambah" class="btn btn-primary">Catat Muzakki</a>
       </header>
 
+      <!-- Konten halaman: pesan flash (jika ada) + isi dari masing-masing template -->
       <main class="content">
         <div class="flash" id="flash" style="display:none;"></div>
-        <div class="page-head">
+        <!-- ============================================================
+     HALAMAN ANTREAN PENYALURAN (QUEUE - FIFO)
+     Empat bagian:
+       A. Jalur antrean (visualisasi QUEUE: depan -> belakang)
+       B. Layani warga terdepan  -> DEQUEUE
+       C. Tambah ke antrean      -> ENQUEUE
+       D. Riwayat log operasi queue
+     ============================================================ -->
+<div class="page-head">
   <div>
     <h1>Antrean Penyaluran Zakat</h1>
     <p>Warga lebih dulu masuk, lebih dulu dilayani · Sisa stok: <span class="mono" id="q-sisa-beras">25 kg</span> &amp; <span class="mono" id="q-sisa-uang">Rp 315.000</span></p>
   </div>
 </div>
 
+<!-- ===== A. JALUR ANTREAN: visualisasi QUEUE FIFO ===== -->
 <section class="card">
   <div class="card-header">
     <div>
       <h2>Jalur Antrean Penyaluran</h2>
       <div class="card-sub">Jumlah antrean: <span id="q-size">3</span></div>
     </div>
+    <!-- Peek: melihat warga terdepan tanpa mengeluarkannya -->
     <form data-aksi="antrean-peek">
       <button type="submit" class="btn btn-sm">Lihat Antrean Depan</button>
     </form>
@@ -81,6 +174,7 @@
 </section>
 
 <section class="two-col">
+  <!-- ===== B. DEQUEUE: layani warga paling depan ===== -->
   <div class="card col-6">
     <div class="card-header">
       <div>
@@ -91,6 +185,7 @@
     <div id="panel-dequeue"></div>
   </div>
 
+  <!-- ===== C. ENQUEUE: tambah warga baru ke belakang ===== -->
   <div class="card col-6">
     <div class="card-header">
       <div>
@@ -102,6 +197,7 @@
   </div>
 </section>
 
+<!-- ===== D. RIWAYAT OPERASI QUEUE (log audit) ===== -->
 <section class="card">
   <div class="card-header">
     <h2>Riwayat Antrean</h2>

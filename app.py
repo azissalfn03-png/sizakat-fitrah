@@ -1,7 +1,11 @@
 """Flask app - SiZakat: Sistem Pendataan & Penyaluran Zakat Fitrah.
 
-Backend memakai struktur_data.py (Array/Struct/Queue) dan template HTML+CSS
-murni dari desain SiZakat (sidebar, KPI, tabel, jalur antrean FIFO).
+Alur kerja app:
+  - request masuk -> route (v_*) menangkap parameter GET/POST
+  - route memanggil "bangun_*": membaca data dari SistemZakat lalu
+    menyisipkan hasilnya ke template HTML (Styled through templates/)
+  - operasi tulis (tambah/hapus/salurkan) melalui route POST (p_*)
+  - logika & struktur data (Array/Struct/Queue) ada di struktur_data.py
 """
 import webbrowser, threading
 from flask import Flask, request, redirect, Response, render_template_string
@@ -10,6 +14,7 @@ from struktur_data import SistemZakat, DAFTAR_ASNAF, ANGGOTA_KELOMPOK, FILE_DATA
 import os
 
 app = Flask(__name__)
+# Satu objek SistemZakat global: memuat data dari file JSON saat start.
 sistem = SistemZakat()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -17,20 +22,24 @@ FRONTEND_DIR = os.path.join(BASE_DIR, "templates")
 
 
 def baca(nama):
+    """Membaca file HTML template dari folder templates/."""
     with open(os.path.join(FRONTEND_DIR, nama), encoding="utf-8") as f:
         return f.read()
 
 
 def e(t):
+    """Escape teks agar aman ditampilkan di HTML (cegah XSS)."""
     from markupsafe import escape
     return escape(str(t))
 
 
 def rp(n):
+    """Format angka jadi Rupiah, contoh: 45000 -> Rp 45.000."""
     return f"Rp {int(n):,}".replace(",", ".")
 
 
 def kg(n):
+    """Format angka jadi kilogram, buang desimal tak perlu: 2.50 -> 2.5 kg."""
     n = float(n)
     if n == int(n):
         return f"{int(n)} kg"
@@ -38,7 +47,9 @@ def kg(n):
 
 
 def halaman(aktif, judul, konten, pesan=""):
+    """Membungkus konten halaman ke kerangka layout.html + menu sidebar."""
     r = sistem.hitung_ringkasan()
+    # Menu dibentuk dari ARRAY; angka di kiri = jumlah item per halaman.
     menu = [
         ("ringkasan", "/", "Ringkasan Zakat", None),
         ("muzakki", "/muzakki", "Data Muzakki", r["total_muzakki"]),
@@ -60,6 +71,7 @@ def halaman(aktif, judul, konten, pesan=""):
 
 
 def render(nama_file, data: dict, **_):
+    """Mengganti placeholder {{KUNCI}} di template dengan nilai dari dict data."""
     teks = baca(nama_file)
     import re
     def ganti(m):
@@ -69,7 +81,7 @@ def render(nama_file, data: dict, **_):
     return re.sub(r"\{\{([A-Z_0-9]+)\}\}", ganti, teks)
 
 
-# ---------- pembangun halaman ----------
+# ---------- pembangun halaman: ambil data dari SistemZakat lalu isi template ----------
 
 def bangun_ringkasan():
     r = sistem.hitung_ringkasan()
@@ -363,7 +375,7 @@ def bangun_struktur(tipe="muzakki", idx_str="0"):
     })
 
 
-# ---------- routes ----------
+# ==================== Routes GET (menampilkan halaman) ====================
 
 @app.route("/")
 def v_ringkasan():
@@ -428,10 +440,11 @@ def v_xlsx():
 def v_health():
     return '{"ok":true}'
 
-# ---------- POST ----------
+# ==================== Routes POST (operasi tulis / aksi) ====================
 
 @app.route("/muzakki/tambah", methods=["POST"])
 def p_muzakki_tambah():
+    # Ambil isi form, panggil ARRAY append di SistemZakat, lalu kembali ke halaman.
     f = request.form
     ok, pesan = sistem.tambah_muzakki(
         nama=f.get("nama", ""), alamat=f.get("alamat", ""),
@@ -501,11 +514,13 @@ def p_pengaturan():
 
 @app.route("/reset", methods=["POST"])
 def p_reset():
+    # Kembalikan seluruh data ke contoh awal (reset_data_contoh di struktur_data.py)
     sistem.reset_data_contoh()
     return redirect("/?pesan=Data dikembalikan ke data contoh awal.")
 
 @app.route("/bersihkan", methods=["POST"])
 def p_bersihkan():
+    # Kosongkan semua data (muzakki, mustahik, antrean, riwayat) tanpa data contoh
     return redirect("/pengaturan?pesan=" + sistem.bersihkan_data())
 
 

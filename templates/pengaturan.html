@@ -1,3 +1,10 @@
+<!-- ============================================================
+     HALAMAN PENGATURAN ZAKAT
+     Tiga bagian:
+       A. Form ubah standar zakat -> POST /pengaturan
+       B. Reset ke data default  -> POST /reset
+       C. Kosongkan semua data   -> POST /bersihkan
+     ============================================================ -->
 <div class="page-head">
   <div>
     <h1>Pengaturan Standar Zakat Fitrah</h1>
@@ -5,6 +12,7 @@
   </div>
 </div>
 
+<!-- ===== A. UBAH STANDAR ZAKAT & NAMA MASJID ===== -->
 <section class="card" style="max-width:600px;">
   <form method="POST" action="/pengaturan" class="form-grid">
     <div class="field form-full">
@@ -26,6 +34,7 @@
   </form>
 </section>
 
+<!-- ===== B. RESET KE DATA DEFAULT ===== -->
 <section class="card" style="max-width:600px;">
   <div class="card-header">
     <div>
@@ -40,6 +49,7 @@
   </form>
 </section>
 
+<!-- ===== C. KOSONGKAN SEMUA DATA ===== -->
 <section class="card" style="max-width:600px; border-color:var(--danger-bg);">
   <div class="card-header">
     <div>

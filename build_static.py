@@ -1,26 +1,33 @@
 """
 Membangun versi STATIC (client-side) SiZakat untuk GitHub Pages.
 
-Logika data diimplementasikan dalam JavaScript murni (static/app.js) dan data
-disimpan di localStorage browser. Python asli (struktur_data.py + Flask) tetap
-ada di repo untuk demo lokal.
+Alur:
+  1. Baca template HTML dari templates/ + CSS dari static/.
+  2. Ganti placeholder {{KUNCI}} dengan isi DEFAULTS agar halaman
+     jadi mandiri (tanpa server Python).
+  3. Pasang patch tertentu: href relatif, id untuk app.js, data-aksi untuk form.
+  4. Tulis hasil ke folder docs/ -> di-deploy GitHub Pages.
+  Logika data diimplementasikan dalam JavaScript murni (static/app.js) dan data
+  disimpan di localStorage browser. Python asli (struktur_data.py + Flask) tetap
+  ada di repo untuk demo lokal.
 """
 import os
 import re
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(BASE, "docs")
-TPL = os.path.join(BASE, "templates")
+OUT = os.path.join(BASE, "docs")       # folder hasil build untuk GitHub Pages
+TPL = os.path.join(BASE, "templates")  # sumber template HTML
 
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(os.path.join(OUT, "static"), exist_ok=True)
-open(os.path.join(OUT, ".nojekyll"), "w").close()
+open(os.path.join(OUT, ".nojekyll"), "w").close()  # beri tahu GitHub Pages: jangan pakai Jekyll
 
 with open(os.path.join(BASE, "static", "style.css"), encoding="utf-8") as f:
     CSS = f.read()
 with open(os.path.join(TPL, "layout.html"), encoding="utf-8") as f:
     LAYOUT = f.read()
 
+# Menu sidebar versi statis (link memakai path relatif ./)
 NAV = """
 <a href="./" class="nav-link" data-page="ringkasan"><span>Ringkasan Zakat</span></a>
 <a href="./muzakki.html" class="nav-link" data-page="muzakki"><span>Data Muzakki</span><span class="num nav-count" data-count="muzakki"></span></a>
@@ -30,6 +37,7 @@ NAV = """
 <a href="./pengaturan.html" class="nav-link" data-page="pengaturan"><span>Pengaturan</span></a>
 """
 
+# ARRAY dari tiap halaman: (judul, file sumber template, file hasil di docs/)
 PAGES = {
     "ringkasan":  ("Ringkasan Zakat", "ringkasan.html",  "index.html"),
     "muzakki":    ("Pendataan Muzakki", "muzakki.html",  "muzakki.html"),
@@ -39,6 +47,7 @@ PAGES = {
     "pengaturan": ("Pengaturan Zakat", "pengaturan.html", "pengaturan.html"),
 }
 
+# Nilai placeholder statis (data contoh awal, sama dengan reset_data_contoh)
 DEFAULTS = {
     "NAMA_MASJID": "Masjid Al-Falah Muhammadiyah", "STANDAR_BERAS": "2.5 kg", "STANDAR_UANG": "Rp 45.000",
     "TOTAL_MUZAKKI": "6", "TOTAL_JIWA": "21", "BERAS_MASUK": "32.5 kg", "BERAS_KELUAR": "7.5 kg",

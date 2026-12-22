@@ -1,5 +1,13 @@
 <!doctype html>
 <html lang="id">
+<!-- ============================================================
+     LAYOUT INDUK (Kerangka Semua Halaman)
+     Template Flask. Isi halaman dikirim lewat 4 placeholder:
+       {{JUDUL}}     -> judul halaman
+       {{NAMA_MASJID}} -> nama masjid (dari STRUCT SistemZakat)
+       {{NAVIGASI}}  -> daftar menu (dibuatkan di app.py)
+       {{PESAN}}/{{KONTEN}} -> notifikasi & isi halaman
+     ============================================================ -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,16 +22,20 @@
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
+  <!-- ===== KERANGKA APLIKASI: sidebar (menu) + area utama (konten) ===== -->
   <div class="app-shell">
+    <!-- Checkbox tersembunyi: menandai menu buka/tutup (dikendalikan CSS) -->
     <input type="checkbox" id="nav-toggle" class="nav-toggle-box" aria-hidden="true" />
     <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
 
+    <!-- ===== SIDEBAR / MENU NAVIGASI ===== -->
     <aside class="sidebar" id="sidebar">
       <div>
         <div class="sidebar-brand">
           <strong>SiZakat Fitrah</strong>
           <span>{{NAMA_MASJID}}</span>
         </div>
+        <!-- Daftar menu diisi app.py (loop over list menu = ARRAY) -->
         <nav class="sidebar-nav" aria-label="Menu Utama">
           {{NAVIGASI}}
         </nav>
@@ -34,9 +46,11 @@
       </div>
     </aside>
 
+    <!-- ===== AREA UTAMA: topbar + konten tiap halaman ===== -->
     <div class="main-area">
       <header class="topbar">
         <div style="display:flex; align-items:center; gap:10px;">
+          <!-- Tombol hamburger untuk membuka sidebar di layar kecil -->
           <label for="nav-toggle" class="nav-burger" aria-label="Buka menu">
             <span></span><span></span><span></span>
           </label>
@@ -49,6 +63,7 @@
         <a href="/muzakki#tambah" class="btn btn-primary">Catat Muzakki</a>
       </header>
 
+      <!-- Konten halaman: pesan flash (jika ada) + isi dari masing-masing template -->
       <main class="content">
         {{PESAN}}
         {{KONTEN}}
